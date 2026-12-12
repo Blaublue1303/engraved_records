@@ -42,5 +42,15 @@
   "engravedrecords.music_box.mode.always": "Always – loop",
   "engravedrecords.music_box.needs_redstone": "Give the music box a redstone signal (sneak + right-click changes the mode)",
   "engravedrecords.upload.error.not_audio": "This is not an MP3 file (or it is broken).",
-  "engravedrecords.upload.error.mixed_format": "The MP3 file changes its format midway and was rejected."
+  "engravedrecords.upload.error.mixed_format": "The MP3 file changes its format midway and was rejected.",
+  "block.engravedrecords.theme_music_box": "Theme Music Box",
+  "engravedrecords.theme_box.mode": "Change mode",
+  "engravedrecords.theme_box.eject_record": "Take out record",
+  "engravedrecords.theme_box.eject_map": "Take out map",
+  "engravedrecords.theme_box.delete": "Delete area",
+  "engravedrecords.theme_box.volume": "Volume: %s %%",
+  "engravedrecords.theme_box.no_record": "No record inside",
+  "engravedrecords.theme_box.insert_map": "Put a filled map into the theme music box (right-click with the map)",
+  "engravedrecords.theme_box.help": "Drag: new area · Click: select",
+  "engravedrecords.theme_box.wrong_dimension": "This map belongs to another dimension"
 }

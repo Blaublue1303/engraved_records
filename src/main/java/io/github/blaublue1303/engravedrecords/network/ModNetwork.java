@@ -1,5 +1,6 @@
 package io.github.blaublue1303.engravedrecords.network;
 
+import io.github.blaublue1303.engravedrecords.server.ThemeBoxHandler;
 import io.github.blaublue1303.engravedrecords.server.TrackSender;
 import io.github.blaublue1303.engravedrecords.server.UploadManager;
 import net.minecraft.server.level.ServerPlayer;
@@ -25,6 +26,13 @@ public final class ModNetwork {
         registrar.playToServer(RequestTrackPayload.TYPE, RequestTrackPayload.STREAM_CODEC,
                 (msg, ctx) -> TrackSender.request(player(ctx), msg.trackId()));
 
+        registrar.playToServer(ThemeBoxActionPayload.TYPE, ThemeBoxActionPayload.STREAM_CODEC,
+                (msg, ctx) -> ThemeBoxHandler.onAction(player(ctx), msg));
+        registrar.playToServer(ThemeBoxZonesPayload.TYPE, ThemeBoxZonesPayload.STREAM_CODEC,
+                (msg, ctx) -> ThemeBoxHandler.onZones(player(ctx), msg));
+
+        registrar.playToClient(OpenThemeBoxPayload.TYPE, OpenThemeBoxPayload.STREAM_CODEC,
+                (msg, ctx) -> ClientBridge.onOpenThemeBox(msg));
         registrar.playToClient(UploadResponsePayload.TYPE, UploadResponsePayload.STREAM_CODEC,
                 (msg, ctx) -> ClientBridge.onUploadResponse(msg));
         registrar.playToClient(TrackChunkPayload.TYPE, TrackChunkPayload.STREAM_CODEC,

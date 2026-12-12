@@ -69,14 +69,19 @@ public class RecordSoundInstance extends AbstractSoundInstance {
 
     @Override
     public CompletableFuture<AudioStream> getStream(SoundBufferLibrary soundBuffers, Sound sound, boolean looping) {
+        return openStream(file, loop, skipTicks);
+    }
+
+    /** Oeffnet ein Lied aus dem Cache (MP3 oder OGG, am Inhalt erkannt), optional als Schleife und ab einer Stelle. */
+    static CompletableFuture<AudioStream> openStream(Path file, boolean loop, long skipTicks) {
         return CompletableFuture.supplyAsync(() -> {
             try {
                 InputStream in = new BufferedInputStream(Files.newInputStream(file));
                 boolean ogg = isOgg(file);
                 LoopingAudioStream.AudioStreamProvider provider = ogg ? JOrbisAudioStream::new : Mp3AudioStream::new;
                 AudioStream stream = loop ? new LoopingAudioStream(provider, in) : provider.create(in);
-                long skipFrames = (long) (skipTicks / 20.0 * stream.getFormat().getSampleRate());
-                return new TrackAudioStream(stream, skipFrames);
+                long skipFrames = (long) (Math.max(0, skipTicks) / 20.0 * stream.getFormat().getSampleRate());
+                return (AudioStream) new TrackAudioStream(stream, skipFrames);
             } catch (IOException e) {
                 throw new CompletionException(e);
             }

@@ -4,6 +4,8 @@ import io.github.blaublue1303.engravedrecords.block.MusicBoxBlock;
 import io.github.blaublue1303.engravedrecords.block.MusicBoxBlockEntity;
 import io.github.blaublue1303.engravedrecords.block.RecordEngraverBlock;
 import io.github.blaublue1303.engravedrecords.block.RecordEngraverBlockEntity;
+import io.github.blaublue1303.engravedrecords.block.ThemeMusicBoxBlock;
+import io.github.blaublue1303.engravedrecords.block.ThemeMusicBoxBlockEntity;
 import io.github.blaublue1303.engravedrecords.item.EngravedRecordItem;
 import io.github.blaublue1303.engravedrecords.item.TrackInfo;
 import net.minecraft.core.component.DataComponentType;
@@ -64,6 +66,10 @@ public final class ModContent {
             MusicBoxBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.DIRT).strength(2.0F, 6.0F).sound(SoundType.WOOD));
 
+    public static final DeferredBlock<ThemeMusicBoxBlock> THEME_MUSIC_BOX = BLOCKS.registerBlock("theme_music_box",
+            ThemeMusicBoxBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.DIRT).strength(2.0F, 6.0F).sound(SoundType.WOOD));
+
     // ------------------------------------------------------------------ Items
     public static final DeferredItem<Item> BLANK_RECORD = ITEMS.registerSimpleItem("blank_record",
             new Item.Properties().stacksTo(16));
@@ -74,6 +80,7 @@ public final class ModContent {
 
     public static final DeferredItem<BlockItem> RECORD_ENGRAVER_ITEM = ITEMS.registerSimpleBlockItem(RECORD_ENGRAVER);
     public static final DeferredItem<BlockItem> MUSIC_BOX_ITEM = ITEMS.registerSimpleBlockItem(MUSIC_BOX);
+    public static final DeferredItem<BlockItem> THEME_MUSIC_BOX_ITEM = ITEMS.registerSimpleBlockItem(THEME_MUSIC_BOX);
 
     // ------------------------------------------------------------------ Block-Entities
     public static final Supplier<BlockEntityType<RecordEngraverBlockEntity>> RECORD_ENGRAVER_BE =
@@ -83,6 +90,10 @@ public final class ModContent {
     public static final Supplier<BlockEntityType<MusicBoxBlockEntity>> MUSIC_BOX_BE =
             BLOCK_ENTITIES.register("music_box", () -> BlockEntityType.Builder
                     .of(MusicBoxBlockEntity::new, MUSIC_BOX.get()).build(null));
+
+    public static final Supplier<BlockEntityType<ThemeMusicBoxBlockEntity>> THEME_MUSIC_BOX_BE =
+            BLOCK_ENTITIES.register("theme_music_box", () -> BlockEntityType.Builder
+                    .of(ThemeMusicBoxBlockEntity::new, THEME_MUSIC_BOX.get()).build(null));
 
     private ModContent() {
     }

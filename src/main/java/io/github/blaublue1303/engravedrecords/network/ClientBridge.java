@@ -20,6 +20,10 @@ final class ClientBridge {
         ClientTracks.onChunk(msg);
     }
 
+    static void onOpenThemeBox(OpenThemeBoxPayload msg) {
+        io.github.blaublue1303.engravedrecords.client.ThemeBoxScreen.open(msg);
+    }
+
     static void onPlayJukebox(PlayJukeboxTrackPayload msg) {
         JukeboxClient.play(msg.pos(), msg.track());
     }

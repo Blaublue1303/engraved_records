@@ -1,6 +1,9 @@
 package io.github.blaublue1303.engravedrecords.client;
 
 import io.github.blaublue1303.engravedrecords.block.MusicBoxBlockEntity;
+import io.github.blaublue1303.engravedrecords.block.SoundZone;
+import io.github.blaublue1303.engravedrecords.block.ThemeMusicBoxBlockEntity;
+import net.minecraft.client.resources.sounds.AbstractSoundInstance;
 import io.github.blaublue1303.engravedrecords.item.TrackInfo;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
@@ -16,7 +19,7 @@ import java.util.Map;
 public final class ClientMusicBoxes {
     private static final Map<BlockPos, Active> ACTIVE = new HashMap<>();
 
-    private record Active(RecordSoundInstance sound, String trackId, long startTime, long retryAfter) {
+    private record Active(AbstractSoundInstance sound, String trackId, long startTime, long retryAfter) {
     }
 
     private ClientMusicBoxes() {
@@ -55,9 +58,24 @@ public final class ClientMusicBoxes {
         }
         stop(pos);
         long skip = loop ? Math.floorMod(elapsed, (long) track.durationTicks()) : Math.max(0, elapsed);
-        RecordSoundInstance sound = new RecordSoundInstance(track, file, pos, loop, skip);
+        AbstractSoundInstance sound;
+        if (be instanceof ThemeMusicBoxBlockEntity theme) {
+            // Themen-Musikbox: Lautstaerke haengt vom Bereich ab, in dem der Spieler steht
+            sound = new ZoneSoundInstance(track, file, loop, skip, () -> zoneVolume(theme));
+        } else {
+            sound = new RecordSoundInstance(track, file, pos, loop, skip);
+        }
         mc.getSoundManager().play(sound);
         ACTIVE.put(pos.immutable(), new Active(sound, track.id(), be.getStartTime(), now + 40));
+    }
+
+    /** Lautstaerke (0..1) fuer den eigenen Spieler in den Bereichen dieser Themen-Musikbox. */
+    public static double zoneVolume(ThemeMusicBoxBlockEntity theme) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || theme.isRemoved() || mc.level != theme.getLevel()) {
+            return 0;
+        }
+        return SoundZone.volumeAt(theme.getZones(), mc.player.getX(), mc.player.getZ());
     }
 
     public static void stop(BlockPos pos) {

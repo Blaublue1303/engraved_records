@@ -5,6 +5,9 @@ import io.github.blaublue1303.engravedrecords.ModContent;
 import io.github.blaublue1303.engravedrecords.block.MusicBoxBlockEntity;
 import io.github.blaublue1303.engravedrecords.block.RecordEngraverBlock;
 import io.github.blaublue1303.engravedrecords.block.RecordEngraverBlockEntity;
+import io.github.blaublue1303.engravedrecords.block.SoundZone;
+import io.github.blaublue1303.engravedrecords.block.ThemeMusicBoxBlock;
+import io.github.blaublue1303.engravedrecords.block.ThemeMusicBoxBlockEntity;
 import io.github.blaublue1303.engravedrecords.item.TrackInfo;
 import io.github.blaublue1303.engravedrecords.mixin.client.LevelRendererAccessor;
 import net.minecraft.client.Minecraft;
@@ -54,6 +57,7 @@ public final class SmokeTestClient {
     private static BlockPos engraverPos;
     private static BlockPos jukeboxPos;
     private static BlockPos musicBoxPos;
+    private static BlockPos themePos;
     private static final List<String> failures = new ArrayList<>();
 
     private SmokeTestClient() {
@@ -107,6 +111,7 @@ public final class SmokeTestClient {
                         engraverPos = base.south(3);
                         jukeboxPos = base.south(3).west(2);
                         musicBoxPos = base.south(3).east(2);
+                        themePos = base.south(3).east(4);
                         mc.player.setYRot(0);
                         mc.player.setXRot(30);
                         IntegratedServer server = mc.getSingleplayerServer();
@@ -168,6 +173,15 @@ public final class SmokeTestClient {
                     }
                     if (ticks == 100) {
                         verifyPlayback(mc);
+                        IntegratedServer server = mc.getSingleplayerServer();
+                        java.util.UUID id = mc.player.getUUID();
+                        server.execute(() -> setupThemeBox(server.overworld(), server.getPlayerList().getPlayer(id)));
+                    }
+                    if (ticks == 160) {
+                        screenshot(mc, "engravedrecords-theme-box.png");
+                    }
+                    if (ticks == 170) {
+                        verifyThemeBox(mc);
                         finish(mc);
                     }
                 }
@@ -227,6 +241,38 @@ public final class SmokeTestClient {
         }
         // Fuer den Screenshot: Platte in die Hand
         level.players().forEach(p -> p.getInventory().setItem(p.getInventory().selected, record.copy()));
+    }
+
+    private static void setupThemeBox(ServerLevel level, net.minecraft.server.level.ServerPlayer player) {
+        level.setBlockAndUpdate(themePos, ModContent.THEME_MUSIC_BOX.get().defaultBlockState());
+        if (!(level.getBlockEntity(themePos) instanceof ThemeMusicBoxBlockEntity box)
+                || !(level.getBlockEntity(engraverPos) instanceof RecordEngraverBlockEntity engraver)) {
+            return;
+        }
+        ItemStack map = net.minecraft.world.item.MapItem.create(level, themePos.getX(), themePos.getZ(), (byte) 0, true, false);
+        net.minecraft.world.item.MapItem.renderBiomePreviewMap(level, map);
+        box.setMap(map);
+        BlockPos p = player.blockPosition();
+        box.setZones(java.util.List.of(
+                new SoundZone(p.getX() - 10, p.getZ() - 10, p.getX() + 10, p.getZ() + 14, 80),
+                new SoundZone(p.getX() + 20, p.getZ() - 30, p.getX() + 45, p.getZ() + 5, 40)));
+        box.cycleMode();
+        box.cycleMode(); // -> immer
+        box.insert(engraver.getRecord().copy());
+        ThemeMusicBoxBlock.openScreen(player, box);
+    }
+
+    private static void verifyThemeBox(Minecraft mc) {
+        check(mc.screen instanceof ThemeBoxScreen, "Menue der Themen-Musikbox ist offen (" + mc.screen + ")");
+        if (!(mc.level.getBlockEntity(themePos) instanceof ThemeMusicBoxBlockEntity box)) {
+            check(false, "Themen-Musikbox fehlt auf dem Client");
+            return;
+        }
+        check(box.getZones().size() == 2, "Client kennt beide Bereiche");
+        double volume = ClientMusicBoxes.zoneVolume(box);
+        check(Math.abs(volume - 0.8) < 0.01, "Lautstaerke im Bereich ist 80 % (ist " + volume + ")");
+        check(ClientMusicBoxes.hasStarted(themePos), "Themen-Musikbox spielt");
+        log("INFO Sound aktiv in der Themen-Musikbox: {}", ClientMusicBoxes.isPlaying(themePos));
     }
 
     private static void verifyPlayback(Minecraft mc) {

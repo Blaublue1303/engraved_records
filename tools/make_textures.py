@@ -96,6 +96,32 @@ mt = frame(wood(dark=True))
 save(mt, 'block', 'music_box_top.png')
 save(platter(frame(wood(dark=True)), True), 'block', 'music_box_top_loaded.png')
 
+# Themen-Musikbox: Lautsprecher + Karte
+def map_overlay(img):
+    for y in range(3, 13):
+        for x in range(3, 13):
+            c = (214, 196, 150) if (x * 7 + y * 3) % 5 else (120, 160, 90)
+            if x in (3, 12) or y in (3, 12):
+                c = (150, 120, 70)
+            img.putpixel((x, y), c + (255,))
+    return img
+ts = frame(wood(dark=True))
+for y in range(3, 13):
+    for x in range(3, 13):
+        ts.putpixel((x, y), (20, 18, 16, 255) if (x % 2 == 0 and y % 2 == 0) else (60, 42, 28, 255))
+for x in range(2, 14):
+    ts.putpixel((x, 1), (214, 196, 150, 255))
+    ts.putpixel((x, 14), (214, 196, 150, 255))
+save(ts, 'block', 'theme_music_box_side.png')
+save(map_overlay(frame(wood(dark=True))), 'block', 'theme_music_box_top.png')
+tt = map_overlay(frame(wood(dark=True)))
+for y in range(16):
+    for x in range(16):
+        r = math.hypot(x - 7.5, y - 7.5)
+        if r < 4.2:
+            tt.putpixel((x, y), ((214, 170, 60) if r < 1.4 else ((20, 20, 24) if int(r * 1.6) % 2 else (45, 45, 52))) + (255,))
+save(tt, 'block', 'theme_music_box_top_loaded.png')
+
 # Logo 128x128: grosse Platte
 logo = Image.new('RGBA', (128, 128), (0, 0, 0, 0))
 for y in range(128):

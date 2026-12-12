@@ -42,5 +42,15 @@
   "engravedrecords.music_box.mode.always": "Immer – in Schleife",
   "engravedrecords.music_box.needs_redstone": "Gib der Musikbox ein Redstone-Signal (Schleichen + Rechtsklick wechselt den Modus)",
   "engravedrecords.upload.error.not_audio": "Das ist keine MP3-Datei (oder sie ist kaputt).",
-  "engravedrecords.upload.error.mixed_format": "Die MP3-Datei wechselt mittendrin das Format und wurde abgelehnt."
+  "engravedrecords.upload.error.mixed_format": "Die MP3-Datei wechselt mittendrin das Format und wurde abgelehnt.",
+  "block.engravedrecords.theme_music_box": "Themen-Musikbox",
+  "engravedrecords.theme_box.mode": "Modus wechseln",
+  "engravedrecords.theme_box.eject_record": "Platte herausnehmen",
+  "engravedrecords.theme_box.eject_map": "Karte herausnehmen",
+  "engravedrecords.theme_box.delete": "Bereich löschen",
+  "engravedrecords.theme_box.volume": "Lautstärke: %s %%",
+  "engravedrecords.theme_box.no_record": "Keine Platte drin",
+  "engravedrecords.theme_box.insert_map": "Lege eine ausgefüllte Karte in die Themen-Musikbox (Rechtsklick mit der Karte)",
+  "engravedrecords.theme_box.help": "Ziehen: neuer Bereich · Klick: auswählen",
+  "engravedrecords.theme_box.wrong_dimension": "Diese Karte gehört zu einer anderen Dimension"
 }

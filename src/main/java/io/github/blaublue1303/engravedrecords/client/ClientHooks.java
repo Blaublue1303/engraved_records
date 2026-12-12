@@ -17,7 +17,7 @@ public final class ClientHooks {
         ClientMusicBoxes.tick(be);
     }
 
-    public static void musicBoxRemoved(BlockPos pos) {
-        ClientMusicBoxes.stop(pos);
+    public static void musicBoxRemoved(MusicBoxBlockEntity be) {
+        ClientMusicBoxes.stop(be.getBlockPos());
     }
 }

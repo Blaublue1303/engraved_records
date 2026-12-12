@@ -67,8 +67,10 @@ public final class EngravedRecords {
         } else if (event.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) {
             event.accept(ModContent.RECORD_ENGRAVER_ITEM.get());
             event.accept(ModContent.MUSIC_BOX_ITEM.get());
+            event.accept(ModContent.THEME_MUSIC_BOX_ITEM.get());
         } else if (event.getTabKey() == CreativeModeTabs.REDSTONE_BLOCKS) {
             event.accept(ModContent.MUSIC_BOX_ITEM.get());
+            event.accept(ModContent.THEME_MUSIC_BOX_ITEM.get());
         }
     }
 

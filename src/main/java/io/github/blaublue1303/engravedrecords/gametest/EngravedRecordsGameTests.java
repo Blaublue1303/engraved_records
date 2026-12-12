@@ -104,4 +104,34 @@ public final class EngravedRecordsGameTests {
             helper.succeed();
         });
     }
+
+    @GameTest(template = EMPTY)
+    public static void soundZoneVolumes(GameTestHelper helper) {
+        java.util.List<io.github.blaublue1303.engravedrecords.block.SoundZone> zones = java.util.List.of(
+                new io.github.blaublue1303.engravedrecords.block.SoundZone(0, 0, 9, 9, 50),
+                new io.github.blaublue1303.engravedrecords.block.SoundZone(5, 5, 20, 20, 100));
+        helper.assertTrue(Math.abs(io.github.blaublue1303.engravedrecords.block.SoundZone.volumeAt(zones, 2, 2) - 0.5) < 1e-6, "Bereich 1 sollte 50 % sein");
+        helper.assertTrue(Math.abs(io.github.blaublue1303.engravedrecords.block.SoundZone.volumeAt(zones, 7, 7) - 1.0) < 1e-6, "Ueberlappung: lautester gewinnt");
+        helper.assertTrue(io.github.blaublue1303.engravedrecords.block.SoundZone.volumeAt(zones, 100, 100) == 0, "Weit weg muss still sein");
+        double edge = io.github.blaublue1303.engravedrecords.block.SoundZone.volumeAt(zones, 24, 12);
+        helper.assertTrue(edge > 0 && edge < 1, "Am Rand weich leiser, ist " + edge);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void themeBoxKeepsZonesAndMap(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(1, 1, 1);
+        helper.setBlock(pos, ModContent.THEME_MUSIC_BOX.get());
+        if (!(helper.getBlockEntity(pos) instanceof io.github.blaublue1303.engravedrecords.block.ThemeMusicBoxBlockEntity box)) {
+            helper.fail("Keine Themen-Musikbox");
+            return;
+        }
+        box.setZones(java.util.List.of(new io.github.blaublue1303.engravedrecords.block.SoundZone(10, 10, 0, 0, 150)));
+        helper.assertTrue(box.getZones().get(0).equals(new io.github.blaublue1303.engravedrecords.block.SoundZone(0, 0, 10, 10, 100)),
+                "Bereich wird nicht normalisiert: " + box.getZones());
+        net.minecraft.nbt.CompoundTag tag = box.saveWithoutMetadata(helper.getLevel().registryAccess());
+        box.loadWithComponents(tag, helper.getLevel().registryAccess());
+        helper.assertTrue(box.getZones().size() == 1, "Bereiche gehen beim Speichern verloren");
+        helper.succeed();
+    }
 }

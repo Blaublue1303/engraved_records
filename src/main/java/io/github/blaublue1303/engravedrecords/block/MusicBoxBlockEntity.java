@@ -26,7 +26,11 @@ public class MusicBoxBlockEntity extends SyncedBlockEntity {
     private long startTime;
 
     public MusicBoxBlockEntity(BlockPos pos, BlockState state) {
-        super(ModContent.MUSIC_BOX_BE.get(), pos, state);
+        this(ModContent.MUSIC_BOX_BE.get(), pos, state);
+    }
+
+    protected MusicBoxBlockEntity(net.minecraft.world.level.block.entity.BlockEntityType<?> type, BlockPos pos, BlockState state) {
+        super(type, pos, state);
     }
 
     // ------------------------------------------------------------------ Zustand
@@ -109,7 +113,7 @@ public class MusicBoxBlockEntity extends SyncedBlockEntity {
         }
     }
 
-    private void changed() {
+    protected void changed() {
         if (level != null && !level.isClientSide) {
             level.updateNeighbourForOutputSignal(worldPosition, getBlockState().getBlock());
             BlockState state = getBlockState();
@@ -140,7 +144,7 @@ public class MusicBoxBlockEntity extends SyncedBlockEntity {
     public void setRemoved() {
         super.setRemoved();
         if (level != null && level.isClientSide) {
-            ClientHooks.musicBoxRemoved(worldPosition);
+            ClientHooks.musicBoxRemoved(this);
         }
     }
 
