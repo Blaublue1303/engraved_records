@@ -209,7 +209,8 @@ public final class SmokeTestClient {
                         java.util.UUID id = mc.player.getUUID();
                         server.execute(() -> stopMicrophone(server.overworld(), id));
                     }
-                    if (ticks == 160) {
+                    if (ticks == 85) {
+                        // Aufnahme ist nur 2 s lang: kurz nach dem Einlegen pruefen, solange sie noch laeuft
                         verifyMicrophone(mc);
                         finish(mc);
                     }
