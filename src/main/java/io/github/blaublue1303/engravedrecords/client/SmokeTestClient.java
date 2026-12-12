@@ -103,9 +103,12 @@ public final class SmokeTestClient {
                     if (mc.player != null && mc.screen == null && mc.getSingleplayerServer() != null
                             && mc.player.onGround() && ticks > 40) {
                         BlockPos base = mc.player.blockPosition();
-                        engraverPos = base.north(3);
-                        jukeboxPos = base.north(3).east(2);
-                        musicBoxPos = base.north(3).west(2);
+                        // Spieler schaut nach Sueden (+z), leicht nach unten
+                        engraverPos = base.south(3);
+                        jukeboxPos = base.south(3).west(2);
+                        musicBoxPos = base.south(3).east(2);
+                        mc.player.setYRot(0);
+                        mc.player.setXRot(30);
                         IntegratedServer server = mc.getSingleplayerServer();
                         server.execute(() -> buildScene(server.overworld()));
                         next(Phase.BAD_UPLOAD);
@@ -158,8 +161,9 @@ public final class SmokeTestClient {
                     }
                 }
                 case PLAYING -> {
-                    if (ticks == 80) {
-                        mc.options.hideGui = false;
+                    if (ticks == 30) {
+                        mc.player.setYRot(0);
+                        mc.player.setXRot(30);
                         screenshot(mc, "engravedrecords-scene.png");
                     }
                     if (ticks == 100) {
@@ -193,7 +197,7 @@ public final class SmokeTestClient {
         level.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, level.getServer());
         level.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, level.getServer());
         level.setBlockAndUpdate(engraverPos, ModContent.RECORD_ENGRAVER.get().defaultBlockState()
-                .setValue(RecordEngraverBlock.FACING, Direction.SOUTH));
+                .setValue(RecordEngraverBlock.FACING, Direction.NORTH));
         level.setBlockAndUpdate(jukeboxPos, Blocks.JUKEBOX.defaultBlockState());
         level.setBlockAndUpdate(musicBoxPos, ModContent.MUSIC_BOX.get().defaultBlockState());
         if (level.getBlockEntity(engraverPos) instanceof RecordEngraverBlockEntity be) {
@@ -221,6 +225,8 @@ public final class SmokeTestClient {
         if (level.getBlockEntity(musicBoxPos) instanceof MusicBoxBlockEntity box) {
             box.insert(record.copy());
         }
+        // Fuer den Screenshot: Platte in die Hand
+        level.players().forEach(p -> p.getInventory().setItem(p.getInventory().selected, record.copy()));
     }
 
     private static void verifyPlayback(Minecraft mc) {

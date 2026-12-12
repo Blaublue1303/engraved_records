@@ -26,7 +26,7 @@ import java.util.stream.Stream;
  * laesst einen Titel eingeben und startet das Gravieren.
  */
 public class EngraverScreen extends Screen {
-    private static final int ROWS = 6;
+    private int rows = 6;
     private static final int WIDTH = 260;
 
     private final BlockPos pos;
@@ -65,22 +65,27 @@ public class EngraverScreen extends Screen {
         if (selected >= files.size()) {
             selected = -1;
         }
-        scroll = Math.max(0, Math.min(scroll, Math.max(0, files.size() - ROWS)));
+        scroll = Math.max(0, Math.min(scroll, Math.max(0, files.size() - rows)));
     }
 
     private int left() {
         return (width - WIDTH) / 2;
     }
 
+    /** Hoehe ohne Liste: Titel 30, Abstand 6, Titelfeld 32, Knoepfe 26, Status 32. */
+    private static final int FIXED_HEIGHT = 30 + 6 + 32 + 26 + 32;
+
     private int top() {
-        return Math.max(10, (height - 230) / 2);
+        return Math.max(4, (height - FIXED_HEIGHT - rows * 22) / 2);
     }
 
     @Override
     protected void init() {
+        rows = Math.max(2, Math.min(8, (height - FIXED_HEIGHT - 8) / 22));
+        scroll = Math.max(0, Math.min(scroll, Math.max(0, files.size() - rows)));
         int x = left();
         int y = top() + 30;
-        for (int row = 0; row < ROWS; row++) {
+        for (int row = 0; row < rows; row++) {
             int index = scroll + row;
             if (index >= files.size()) {
                 break;
@@ -96,9 +101,9 @@ public class EngraverScreen extends Screen {
         addRenderableWidget(Button.builder(Component.literal("▲"), b -> scrollBy(-1))
                 .bounds(x + WIDTH - 20, y, 20, 20).build()).active = scroll > 0;
         addRenderableWidget(Button.builder(Component.literal("▼"), b -> scrollBy(1))
-                .bounds(x + WIDTH - 20, y + (ROWS - 1) * 22, 20, 20).build()).active = scroll + ROWS < files.size();
+                .bounds(x + WIDTH - 20, y + (rows - 1) * 22, 20, 20).build()).active = scroll + rows < files.size();
 
-        int by = y + ROWS * 22 + 6;
+        int by = y + rows * 22 + 6;
         titleBox = new EditBox(font, x, by + 12, WIDTH, 20, Component.translatable("engravedrecords.screen.title"));
         titleBox.setMaxLength(TrackInfo.MAX_TITLE_LENGTH);
         titleBox.setValue(titleText);
@@ -126,7 +131,7 @@ public class EngraverScreen extends Screen {
     }
 
     private void scrollBy(int delta) {
-        int max = Math.max(0, files.size() - ROWS);
+        int max = Math.max(0, files.size() - rows);
         int next = Math.max(0, Math.min(max, scroll + delta));
         if (next != scroll) {
             scroll = next;
@@ -178,13 +183,13 @@ public class EngraverScreen extends Screen {
             g.drawCenteredString(font, Component.literal(musicDir().toString()).withStyle(ChatFormatting.DARK_GRAY),
                     width / 2, y + 64, 0xFFFFFF);
         }
-        int by = y + 30 + ROWS * 22 + 6;
+        int by = y + 30 + rows * 22 + 6;
         g.drawString(font, Component.translatable("engravedrecords.screen.title"), x, by, 0xA0A0A0);
         Component status = ClientUploader.statusLine();
         if (!status.getString().isEmpty()) {
             List<net.minecraft.util.FormattedCharSequence> lines = font.split(status, WIDTH);
             for (int i = 0; i < lines.size() && i < 3; i++) {
-                g.drawCenteredString(font, lines.get(i), width / 2, by + 66 + i * 10, 0xFFFFFF);
+                g.drawCenteredString(font, lines.get(i), width / 2, by + 64 + i * 10, 0xFFFFFF);
             }
         }
     }
