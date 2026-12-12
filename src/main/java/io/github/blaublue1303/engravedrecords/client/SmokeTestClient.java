@@ -1,0 +1,263 @@
+package io.github.blaublue1303.engravedrecords.client;
+
+import io.github.blaublue1303.engravedrecords.EngravedRecords;
+import io.github.blaublue1303.engravedrecords.ModContent;
+import io.github.blaublue1303.engravedrecords.block.MusicBoxBlockEntity;
+import io.github.blaublue1303.engravedrecords.block.RecordEngraverBlock;
+import io.github.blaublue1303.engravedrecords.block.RecordEngraverBlockEntity;
+import io.github.blaublue1303.engravedrecords.item.TrackInfo;
+import io.github.blaublue1303.engravedrecords.mixin.client.LevelRendererAccessor;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.screens.AccessibilityOnboardingScreen;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.client.server.IntegratedServer;
+import net.minecraft.client.tutorial.TutorialSteps;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.LevelSettings;
+import net.minecraft.world.level.WorldDataConfiguration;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.JukeboxBlockEntity;
+import net.minecraft.world.level.levelgen.WorldOptions;
+import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.common.NeoForge;
+
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Automatischer Ende-zu-Ende-Test im echten Client (nur Entwicklung, Run-Config {@code clientSmoke},
+ * Systemeigenschaft {@value #PROPERTY}). Laeuft im CI mit virtuellem Bildschirm:
+ * Welt erstellen, kaputte Datei hochladen (muss abgelehnt werden), gute Datei hochladen,
+ * Platte in Plattenspieler und Musikbox legen, pruefen ob abgespielt wird, Screenshots, beenden.
+ * Ergebnis im Log: "[smoke] PASS" oder "[smoke] FAIL ...".
+ *
+ * <p>Mit KI-Unterstuetzung (Claude von Anthropic) erstellt.
+ */
+public final class SmokeTestClient {
+    public static final String PROPERTY = "engravedrecords.smoketest";
+
+    private enum Phase { WAIT_TITLE, LOADING_WORLD, BAD_UPLOAD, COOLDOWN, GOOD_UPLOAD, PLAYING, DONE }
+
+    private static Phase phase = Phase.WAIT_TITLE;
+    private static int ticks;
+    private static BlockPos engraverPos;
+    private static BlockPos jukeboxPos;
+    private static BlockPos musicBoxPos;
+    private static final List<String> failures = new ArrayList<>();
+
+    private SmokeTestClient() {
+    }
+
+    public static boolean enabled() {
+        return Boolean.getBoolean(PROPERTY);
+    }
+
+    public static void register() {
+        NeoForge.EVENT_BUS.addListener(SmokeTestClient::onClientTick);
+    }
+
+    private static void log(String msg, Object... args) {
+        EngravedRecords.LOGGER.info("[smoke] " + msg, args);
+    }
+
+    private static void check(boolean ok, String what) {
+        log("{} {}", ok ? "OK  " : "FAIL", what);
+        if (!ok) {
+            failures.add(what);
+        }
+    }
+
+    private static void next(Phase p) {
+        log("phase {}", p);
+        phase = p;
+        ticks = 0;
+    }
+
+    private static void onClientTick(ClientTickEvent.Post event) {
+        Minecraft mc = Minecraft.getInstance();
+        ticks++;
+        try {
+            switch (phase) {
+                case WAIT_TITLE -> {
+                    boolean menu = mc.screen instanceof TitleScreen || mc.screen instanceof AccessibilityOnboardingScreen;
+                    if (menu && mc.getOverlay() == null && ticks > 20) {
+                        mc.options.pauseOnLostFocus = false;
+                        mc.options.guiScale().set(3);
+                        mc.resizeDisplay();
+                        createWorld(mc);
+                        next(Phase.LOADING_WORLD);
+                    }
+                }
+                case LOADING_WORLD -> {
+                    if (mc.player != null && mc.screen == null && mc.getSingleplayerServer() != null
+                            && mc.player.onGround() && ticks > 40) {
+                        BlockPos base = mc.player.blockPosition();
+                        engraverPos = base.north(3);
+                        jukeboxPos = base.north(3).east(2);
+                        musicBoxPos = base.north(3).west(2);
+                        IntegratedServer server = mc.getSingleplayerServer();
+                        server.execute(() -> buildScene(server.overworld()));
+                        next(Phase.BAD_UPLOAD);
+                    }
+                }
+                case BAD_UPLOAD -> {
+                    if (ticks == 30) {
+                        ClientHooks.openEngraver(engraverPos);
+                    }
+                    if (ticks == 40) {
+                        screenshot(mc, "engravedrecords-screen.png");
+                        ClientUploader.start(engraverPos, EngraverScreen.musicDir().resolve("bad.ogg"), "Kaputt");
+                    }
+                    if (ticks > 40 && ClientUploader.state() == ClientUploader.State.FAILED) {
+                        String msg = ClientUploader.statusLine().getString();
+                        log("Kaputte Datei abgelehnt: {}", msg);
+                        check(true, "kaputte Datei wird abgelehnt");
+                        next(Phase.COOLDOWN);
+                    } else if (ticks > 40 && ClientUploader.state() == ClientUploader.State.DONE) {
+                        check(false, "kaputte Datei wurde angenommen!");
+                        next(Phase.COOLDOWN);
+                    } else if (ticks > 600) {
+                        check(false, "keine Antwort auf kaputten Upload");
+                        finish(mc);
+                    }
+                }
+                case COOLDOWN -> {
+                    if (ticks > 230) {
+                        ClientUploader.acknowledge();
+                        ClientUploader.start(engraverPos, EngraverScreen.musicDir().resolve("test.ogg"), "Testlied");
+                        next(Phase.GOOD_UPLOAD);
+                    }
+                }
+                case GOOD_UPLOAD -> {
+                    ClientUploader.State s = ClientUploader.state();
+                    if (s == ClientUploader.State.DONE) {
+                        log("Upload fertig: {}", ClientUploader.statusLine().getString());
+                        check(true, "gute Datei wird graviert");
+                        screenshot(mc, "engravedrecords-screen-done.png");
+                        mc.setScreen(null);
+                        IntegratedServer server = mc.getSingleplayerServer();
+                        server.execute(() -> playEverywhere(server.overworld()));
+                        next(Phase.PLAYING);
+                    } else if (s == ClientUploader.State.FAILED) {
+                        check(false, "gute Datei abgelehnt: " + ClientUploader.statusLine().getString());
+                        finish(mc);
+                    } else if (ticks > 1200) {
+                        check(false, "Upload haengt im Zustand " + s);
+                        finish(mc);
+                    }
+                }
+                case PLAYING -> {
+                    if (ticks == 80) {
+                        mc.options.hideGui = false;
+                        screenshot(mc, "engravedrecords-scene.png");
+                    }
+                    if (ticks == 100) {
+                        verifyPlayback(mc);
+                        finish(mc);
+                    }
+                }
+                case DONE -> {
+                }
+            }
+        } catch (RuntimeException e) {
+            EngravedRecords.LOGGER.error("[smoke] Fehler in Phase {}", phase, e);
+            failures.add("Exception: " + e);
+            finish(mc);
+        }
+    }
+
+    private static void createWorld(Minecraft mc) {
+        mc.getTutorial().setStep(TutorialSteps.NONE);
+        String name = "engravedrecords-smoke-" + System.currentTimeMillis();
+        LevelSettings settings = new LevelSettings(name, GameType.CREATIVE, false, Difficulty.PEACEFUL, true,
+                new GameRules(), WorldDataConfiguration.DEFAULT);
+        mc.createWorldOpenFlows().createFreshLevel(name, settings, new WorldOptions(0L, false, false),
+                access -> access.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(WorldPresets.FLAT).value()
+                        .createWorldDimensions(),
+                mc.screen);
+    }
+
+    private static void buildScene(ServerLevel level) {
+        level.setDayTime(6000);
+        level.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, level.getServer());
+        level.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, level.getServer());
+        level.setBlockAndUpdate(engraverPos, ModContent.RECORD_ENGRAVER.get().defaultBlockState()
+                .setValue(RecordEngraverBlock.FACING, Direction.SOUTH));
+        level.setBlockAndUpdate(jukeboxPos, Blocks.JUKEBOX.defaultBlockState());
+        level.setBlockAndUpdate(musicBoxPos, ModContent.MUSIC_BOX.get().defaultBlockState());
+        if (level.getBlockEntity(engraverPos) instanceof RecordEngraverBlockEntity be) {
+            be.setRecord(new ItemStack(ModContent.BLANK_RECORD.get()));
+        }
+        if (level.getBlockEntity(musicBoxPos) instanceof MusicBoxBlockEntity box) {
+            box.cycleMode();
+            box.cycleMode(); // -> immer
+        }
+    }
+
+    private static void playEverywhere(ServerLevel level) {
+        if (!(level.getBlockEntity(engraverPos) instanceof RecordEngraverBlockEntity be)) {
+            return;
+        }
+        ItemStack record = be.getRecord().copy();
+        TrackInfo track = TrackInfo.of(record);
+        log("Platte im Graveur: {} {}", record, track);
+        if (track == null) {
+            return;
+        }
+        if (level.getBlockEntity(jukeboxPos) instanceof JukeboxBlockEntity jukebox) {
+            jukebox.setTheItem(record.copy());
+        }
+        if (level.getBlockEntity(musicBoxPos) instanceof MusicBoxBlockEntity box) {
+            box.insert(record.copy());
+        }
+    }
+
+    private static void verifyPlayback(Minecraft mc) {
+        if (!(mc.level.getBlockEntity(engraverPos) instanceof RecordEngraverBlockEntity be)) {
+            check(false, "Graveur fehlt auf dem Client");
+            return;
+        }
+        TrackInfo track = TrackInfo.of(be.getRecord());
+        check(track != null, "Client sieht gravierte Platte im Graveur");
+        if (track == null) {
+            return;
+        }
+        Path cached = ClientTracks.cachedFile(track.id());
+        check(cached != null, "Lied ist im Client-Cache angekommen");
+        SoundInstance jukeboxSound = ((LevelRendererAccessor) mc.levelRenderer)
+                .engravedrecords$getPlayingJukeboxSongs().get(jukeboxPos);
+        check(jukeboxSound instanceof RecordSoundInstance, "Plattenspieler spielt das gravierte Lied (" + jukeboxSound + ")");
+        check(ClientMusicBoxes.hasStarted(musicBoxPos), "Musikbox hat das Lied gestartet");
+        boolean audible = jukeboxSound != null && mc.getSoundManager().isActive(jukeboxSound);
+        // Ohne Soundkarte (CI) kann der Sound-Engine fehlen, daher nur Info
+        log("INFO Sound aktiv im Plattenspieler: {}, in der Musikbox: {}", audible, ClientMusicBoxes.isPlaying(musicBoxPos));
+    }
+
+    private static void screenshot(Minecraft mc, String name) {
+        Screenshot.grab(mc.gameDirectory, name, mc.getMainRenderTarget(), c -> log("Screenshot {}", name));
+    }
+
+    private static void finish(Minecraft mc) {
+        if (phase == Phase.DONE) {
+            return;
+        }
+        phase = Phase.DONE;
+        if (failures.isEmpty()) {
+            log("PASS");
+        } else {
+            log("FAIL {}", failures);
+        }
+        mc.stop();
+    }
+}

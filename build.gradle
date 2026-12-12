@@ -41,6 +41,13 @@ neoForge {
             type = 'gameTestServer'
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
         }
+        // Ende-zu-Ende-Test im echten Client (siehe client/SmokeTestClient), laeuft im CI
+        clientSmoke {
+            client()
+            gameDirectory = project.file('run-smoke')
+            systemProperty 'engravedrecords.smoketest', 'true'
+            programArguments.addAll('--width', '1280', '--height', '720')
+        }
         configureEach {
             systemProperty 'forge.logging.markers', 'REGISTRIES'
             logLevel = org.slf4j.event.Level.INFO

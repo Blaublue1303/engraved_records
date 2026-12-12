@@ -67,6 +67,16 @@ public final class ClientMusicBoxes {
         }
     }
 
+    /** Fuer den Client-Test: laeuft an dieser Stelle gerade ein Lied? */
+    public static boolean isPlaying(BlockPos pos) {
+        Active a = ACTIVE.get(pos);
+        return a != null && Minecraft.getInstance().getSoundManager().isActive(a.sound);
+    }
+
+    public static boolean hasStarted(BlockPos pos) {
+        return ACTIVE.containsKey(pos);
+    }
+
     public static void reset() {
         Minecraft mc = Minecraft.getInstance();
         ACTIVE.values().forEach(a -> mc.getSoundManager().stop(a.sound));

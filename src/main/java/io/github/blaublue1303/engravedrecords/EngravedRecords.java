@@ -12,6 +12,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
+import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -45,6 +46,10 @@ public final class EngravedRecords {
         modEventBus.addListener(ModNetwork::register);
         modEventBus.addListener(EngravedRecords::addToCreativeTabs);
         container.registerConfig(ModConfig.Type.SERVER, Config.SPEC);
+
+        if (FMLEnvironment.dist.isClient() && Boolean.getBoolean("engravedrecords.smoketest")) {
+            io.github.blaublue1303.engravedrecords.client.SmokeTestClient.register();
+        }
 
         NeoForge.EVENT_BUS.addListener(EngravedRecords::onServerStarting);
         NeoForge.EVENT_BUS.addListener(EngravedRecords::onServerStopped);

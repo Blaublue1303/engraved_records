@@ -19,3 +19,4 @@ bin/
 # OS
 .DS_Store
 Thumbs.db
+run-smoke/
