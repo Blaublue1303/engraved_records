@@ -1,0 +1,12 @@
+{
+  "variants": {
+    "facing=north,has_record=false": { "model": "engravedrecords:block/record_engraver" },
+    "facing=east,has_record=false":  { "model": "engravedrecords:block/record_engraver", "y": 90 },
+    "facing=south,has_record=false": { "model": "engravedrecords:block/record_engraver", "y": 180 },
+    "facing=west,has_record=false":  { "model": "engravedrecords:block/record_engraver", "y": 270 },
+    "facing=north,has_record=true":  { "model": "engravedrecords:block/record_engraver_loaded" },
+    "facing=east,has_record=true":   { "model": "engravedrecords:block/record_engraver_loaded", "y": 90 },
+    "facing=south,has_record=true":  { "model": "engravedrecords:block/record_engraver_loaded", "y": 180 },
+    "facing=west,has_record=true":   { "model": "engravedrecords:block/record_engraver_loaded", "y": 270 }
+  }
+}

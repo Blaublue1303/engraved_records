@@ -1,0 +1,91 @@
+package io.github.blaublue1303.engravedrecords;
+
+import com.mojang.logging.LogUtils;
+import io.github.blaublue1303.engravedrecords.network.ModNetwork;
+import io.github.blaublue1303.engravedrecords.server.TrackSender;
+import io.github.blaublue1303.engravedrecords.server.UploadManager;
+import io.github.blaublue1303.engravedrecords.storage.TrackStorage;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.CreativeModeTabs;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.server.ServerStartingEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import org.slf4j.Logger;
+
+/**
+ * Einstiegspunkt von Engraved Records.
+ *
+ * <p>Mit KI-Unterstuetzung (Claude von Anthropic) erstellt.
+ *
+ * <p>Ueberblick:
+ * <ul>
+ *   <li>{@link ModContent}: Bloecke, Items, Block-Entities, Datenkomponente</li>
+ *   <li>{@code audio}: strenge Pruefung und Neuaufbau hochgeladener OGG-Dateien</li>
+ *   <li>{@code storage}: Ablage der gepruefen Lieder im Weltordner</li>
+ *   <li>{@code server}: Upload-Sitzungen und Verteilen der Lieder an die Spieler</li>
+ *   <li>{@code client}: Download-Cache, Abspielen, Graveur-Bildschirm</li>
+ *   <li>{@code mixin}: Anbindung an den normalen Plattenspieler</li>
+ * </ul>
+ */
+@Mod(EngravedRecords.MOD_ID)
+public final class EngravedRecords {
+    public static final String MOD_ID = "engravedrecords";
+    public static final Logger LOGGER = LogUtils.getLogger();
+
+    public EngravedRecords(IEventBus modEventBus, ModContainer container) {
+        ModContent.register(modEventBus);
+        modEventBus.addListener(ModNetwork::register);
+        modEventBus.addListener(EngravedRecords::addToCreativeTabs);
+        container.registerConfig(ModConfig.Type.SERVER, Config.SPEC);
+
+        NeoForge.EVENT_BUS.addListener(EngravedRecords::onServerStarting);
+        NeoForge.EVENT_BUS.addListener(EngravedRecords::onServerStopped);
+        NeoForge.EVENT_BUS.addListener(EngravedRecords::onServerTick);
+        NeoForge.EVENT_BUS.addListener(EngravedRecords::onLogout);
+    }
+
+    public static ResourceLocation id(String path) {
+        return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
+    }
+
+    private static void addToCreativeTabs(BuildCreativeModeTabContentsEvent event) {
+        if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
+            event.accept(ModContent.BLANK_RECORD.get());
+        } else if (event.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) {
+            event.accept(ModContent.RECORD_ENGRAVER_ITEM.get());
+            event.accept(ModContent.MUSIC_BOX_ITEM.get());
+        } else if (event.getTabKey() == CreativeModeTabs.REDSTONE_BLOCKS) {
+            event.accept(ModContent.MUSIC_BOX_ITEM.get());
+        }
+    }
+
+    private static void onServerStarting(ServerStartingEvent event) {
+        TrackStorage.init(event.getServer());
+    }
+
+    private static void onServerStopped(ServerStoppedEvent event) {
+        UploadManager.clear();
+        TrackSender.clear();
+        TrackStorage.shutdown();
+    }
+
+    private static void onServerTick(ServerTickEvent.Post event) {
+        UploadManager.tick(event.getServer());
+        TrackSender.tick(event.getServer());
+    }
+
+    private static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            UploadManager.cancel(player, false);
+            TrackSender.forget(player.getUUID());
+        }
+    }
+}

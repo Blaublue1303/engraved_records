@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["IAI", "PNP", "PPP"],
+  "key": {
+    "I": { "tag": "c:ingots/iron" },
+    "A": { "item": "minecraft:amethyst_shard" },
+    "N": { "item": "minecraft:note_block" },
+    "P": { "tag": "minecraft:planks" }
+  },
+  "result": { "id": "engravedrecords:record_engraver", "count": 1 }
+}

@@ -1,0 +1,10 @@
+{
+  "parent": "minecraft:block/orientable_with_bottom",
+  "textures": {
+    "top": "engravedrecords:block/record_engraver_top_loaded",
+    "front": "engravedrecords:block/record_engraver_front",
+    "side": "engravedrecords:block/record_engraver_side",
+    "bottom": "minecraft:block/oak_planks",
+    "particle": "engravedrecords:block/record_engraver_side"
+  }
+}
