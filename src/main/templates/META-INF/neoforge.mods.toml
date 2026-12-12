@@ -28,3 +28,11 @@ type="required"
 versionRange="${minecraft_version_range}"
 ordering="NONE"
 side="BOTH"
+
+# Optional: Simple Voice Chat fuer das Mikrofon
+[[dependencies.${mod_id}]]
+modId="voicechat"
+type="optional"
+versionRange="*"
+ordering="NONE"
+side="BOTH"

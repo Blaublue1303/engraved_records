@@ -17,6 +17,11 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 repositories {
     mavenLocal()
     mavenCentral()
+    maven {
+        // Simple Voice Chat API (nur zum Kompilieren, optional zur Laufzeit)
+        url = 'https://maven.maxhenkel.de/repository/public'
+        content { includeGroup 'de.maxhenkel.voicechat' }
+    }
 }
 
 neoForge {
@@ -64,6 +69,9 @@ neoForge {
 dependencies {
     // Keine weiteren Mods noetig. Der Ogg-Vorbis-Decoder (JOrbis, LGPL) liegt als Quellcode
     // unter thirdparty/ im eigenen Paket, damit er auch auf reinen Servern vorhanden ist.
+    // Optional: Simple Voice Chat fuer das Mikrofon. Nur die API, die Mod selbst bringt der Spieler mit.
+    compileOnly "de.maxhenkel.voicechat:voicechat-api:${voicechat_api_version}"
+
     testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }

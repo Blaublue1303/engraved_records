@@ -7,7 +7,7 @@ public final class Config {
     private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
 
     public static final ModConfigSpec.IntValue MAX_UPLOAD_KB = BUILDER
-            .comment("Maximale Groesse einer hochgeladenen OGG-Datei in Kilobyte.")
+            .comment("Maximale Groesse einer hochgeladenen Musikdatei in Kilobyte.")
             .defineInRange("maxUploadKilobytes", 8192, 64, 65536);
 
     public static final ModConfigSpec.IntValue MAX_SECONDS = BUILDER
@@ -29,6 +29,14 @@ public final class Config {
     public static final ModConfigSpec.IntValue SEND_CHUNKS_PER_TICK = BUILDER
             .comment("Wie viele 30-KB-Stuecke pro Tick und Spieler beim Verteilen der Lieder gesendet werden.")
             .defineInRange("sendChunksPerTick", 8, 1, 64);
+
+    public static final ModConfigSpec.IntValue MAX_RECORDING_SECONDS = BUILDER
+            .comment("Maximale Laenge einer Mikrofon-Aufnahme (Simple Voice Chat) in Sekunden.")
+            .defineInRange("maxRecordingSeconds", 120, 5, 600);
+
+    public static final ModConfigSpec.ConfigValue<String> RECORDING_TITLE = BUILDER
+            .comment("Titel von Mikrofon-Aufnahmen. %s wird durch den Spielernamen ersetzt.")
+            .define("recordingTitle", "Aufnahme von %s");
 
     public static final ModConfigSpec SPEC = BUILDER.build();
 

@@ -122,6 +122,35 @@ for y in range(16):
             tt.putpixel((x, y), ((214, 170, 60) if r < 1.4 else ((20, 20, 24) if int(r * 1.6) % 2 else (45, 45, 52))) + (255,))
 save(tt, 'block', 'theme_music_box_top_loaded.png')
 
+# Mikrofon: Metallgehaeuse, Gitter mit Mikrofonkapsel, rote REC-Lampe
+def metal():
+    img = Image.new('RGBA', (16, 16))
+    for y in range(16):
+        for x in range(16):
+            n = random.randint(-6, 6)
+            img.putpixel((x, y), (88 + n, 90 + n, 96 + n, 255))
+    return img
+STEEL = (150, 152, 160)
+STEEL_D = (70, 72, 78)
+save(frame(metal(), STEEL, STEEL_D), 'block', 'microphone_side.png')
+def mic_front(lamp):
+    img = frame(metal(), STEEL, STEEL_D)
+    for y in range(2, 12):
+        for x in range(4, 12):
+            r = math.hypot(x - 7.5, y - 6.5)
+            if r < 4.3:
+                img.putpixel((x, y), ((40, 40, 44) if (x + y) % 2 else (125, 128, 136)) + (255,))
+    for y in range(11, 14):
+        img.putpixel((7, y), STEEL_D + (255,))
+        img.putpixel((8, y), STEEL_D + (255,))
+    for (x, y) in ((2, 13), (3, 13), (2, 12), (3, 12)):
+        img.putpixel((x, y), (255, 60, 50, 255) if lamp else (90, 30, 30, 255))
+    return img
+save(mic_front(False), 'block', 'microphone_front.png')
+save(mic_front(True), 'block', 'microphone_front_recording.png')
+save(platter(frame(metal(), STEEL, STEEL_D), False), 'block', 'microphone_top.png')
+save(platter(frame(metal(), STEEL, STEEL_D), True, label=(90, 90, 100)), 'block', 'microphone_top_loaded.png')
+
 # Logo 128x128: grosse Platte
 logo = Image.new('RGBA', (128, 128), (0, 0, 0, 0))
 for y in range(128):

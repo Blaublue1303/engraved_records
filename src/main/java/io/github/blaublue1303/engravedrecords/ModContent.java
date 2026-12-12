@@ -1,5 +1,7 @@
 package io.github.blaublue1303.engravedrecords;
 
+import io.github.blaublue1303.engravedrecords.block.MicrophoneBlock;
+import io.github.blaublue1303.engravedrecords.block.MicrophoneBlockEntity;
 import io.github.blaublue1303.engravedrecords.block.MusicBoxBlock;
 import io.github.blaublue1303.engravedrecords.block.MusicBoxBlockEntity;
 import io.github.blaublue1303.engravedrecords.block.RecordEngraverBlock;
@@ -70,6 +72,12 @@ public final class ModContent {
             ThemeMusicBoxBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.DIRT).strength(2.0F, 6.0F).sound(SoundType.WOOD));
 
+    /** Mikrofon fuer Aufnahmen per Simple Voice Chat. Leuchtet leicht, waehrend es aufnimmt. */
+    public static final DeferredBlock<MicrophoneBlock> MICROPHONE = BLOCKS.registerBlock("microphone",
+            MicrophoneBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.5F).sound(SoundType.WOOD)
+                    .lightLevel(state -> state.getValue(MicrophoneBlock.RECORDING) ? 7 : 0));
+
     // ------------------------------------------------------------------ Items
     public static final DeferredItem<Item> BLANK_RECORD = ITEMS.registerSimpleItem("blank_record",
             new Item.Properties().stacksTo(16));
@@ -81,6 +89,7 @@ public final class ModContent {
     public static final DeferredItem<BlockItem> RECORD_ENGRAVER_ITEM = ITEMS.registerSimpleBlockItem(RECORD_ENGRAVER);
     public static final DeferredItem<BlockItem> MUSIC_BOX_ITEM = ITEMS.registerSimpleBlockItem(MUSIC_BOX);
     public static final DeferredItem<BlockItem> THEME_MUSIC_BOX_ITEM = ITEMS.registerSimpleBlockItem(THEME_MUSIC_BOX);
+    public static final DeferredItem<BlockItem> MICROPHONE_ITEM = ITEMS.registerSimpleBlockItem(MICROPHONE);
 
     // ------------------------------------------------------------------ Block-Entities
     public static final Supplier<BlockEntityType<RecordEngraverBlockEntity>> RECORD_ENGRAVER_BE =
@@ -94,6 +103,10 @@ public final class ModContent {
     public static final Supplier<BlockEntityType<ThemeMusicBoxBlockEntity>> THEME_MUSIC_BOX_BE =
             BLOCK_ENTITIES.register("theme_music_box", () -> BlockEntityType.Builder
                     .of(ThemeMusicBoxBlockEntity::new, THEME_MUSIC_BOX.get()).build(null));
+
+    public static final Supplier<BlockEntityType<MicrophoneBlockEntity>> MICROPHONE_BE =
+            BLOCK_ENTITIES.register("microphone", () -> BlockEntityType.Builder
+                    .of(MicrophoneBlockEntity::new, MICROPHONE.get()).build(null));
 
     private ModContent() {
     }

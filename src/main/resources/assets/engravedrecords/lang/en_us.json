@@ -52,5 +52,15 @@
   "engravedrecords.theme_box.no_record": "No record inside",
   "engravedrecords.theme_box.insert_map": "Put a filled map into the theme music box (right-click with the map)",
   "engravedrecords.theme_box.help": "Drag: new area · Click: select",
-  "engravedrecords.theme_box.wrong_dimension": "This map belongs to another dimension"
+  "engravedrecords.theme_box.wrong_dimension": "This map belongs to another dimension",
+  "block.engravedrecords.microphone": "Microphone",
+  "engravedrecords.mic.insert_blank": "Put a blank record into the microphone.",
+  "engravedrecords.mic.started": "Recording! Talk or sing through voice chat now. Right-click the microphone to stop (at most %s seconds).",
+  "engravedrecords.mic.recording": "● REC %s / %s – right-click to stop",
+  "engravedrecords.mic.too_far": "You walked too far away from the microphone, the recording was stopped.",
+  "engravedrecords.mic.error.no_voicechat": "The microphone needs the Simple Voice Chat mod (on the server and on your client).",
+  "engravedrecords.mic.error.not_connected": "You are not connected to voice chat. Check Simple Voice Chat (key V) and try again.",
+  "engravedrecords.mic.error.elsewhere": "You are already recording at another microphone.",
+  "engravedrecords.mic.error.nothing": "Nothing was recorded. Is your microphone on in voice chat (hold push-to-talk)?",
+  "engravedrecords.upload.error.wav_format": "Only uncompressed 16-bit WAV files are supported."
 }

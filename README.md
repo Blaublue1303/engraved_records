@@ -33,6 +33,15 @@ Minecraft-Mod fuer **NeoForge 1.21.1**: Brenne deine eigene Musik auf Schallplat
 - Gleiche Modi wie die Musikbox (Redstone einmal / Schleife / immer). Schleichen + Rechtsklick: Platte heraus.
 - Hinweis: Die Box muss beim Spieler geladen sein (Sichtweite), sonst hoert er sie nicht.
 
+### Mikrofon (braucht Simple Voice Chat)
+- Craften: 3 Eisengitter oben, Eisen + Notenblock + Eisen, Bretter + Redstone + Bretter.
+- Leere Platte reinlegen, mit leerer Hand rechtsklicken: Die Aufnahme laeuft (rote Lampe).
+- Jetzt ueber [Simple Voice Chat](https://modrinth.com/plugin/simple-voice-chat) sprechen, singen
+  oder Musik machen. Die anderen hoeren dich dabei ganz normal.
+- Nochmal rechtsklicken: Die Aufnahme wird geprueft und auf die Platte graviert ("Aufnahme von <Name>").
+  Stille am Anfang und Ende wird abgeschnitten. Hoechstens 2 Minuten (einstellbar).
+- Ohne Simple Voice Chat funktioniert der Rest der Mod ganz normal, nur das Mikrofon sagt dann Bescheid.
+
 ## Server und Sicherheit
 
 - Die Mod muss auf **Server und Client** installiert sein. Jeder Spieler mit der Mod hoert die Lieder.

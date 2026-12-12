@@ -4,6 +4,7 @@ import io.github.blaublue1303.engravedrecords.Config;
 import io.github.blaublue1303.engravedrecords.EngravedRecords;
 import io.github.blaublue1303.engravedrecords.audio.AudioSanitizer;
 import io.github.blaublue1303.engravedrecords.audio.OggVorbisSanitizer;
+import io.github.blaublue1303.engravedrecords.block.MicrophoneBlockEntity;
 import io.github.blaublue1303.engravedrecords.block.RecordEngraverBlockEntity;
 import io.github.blaublue1303.engravedrecords.item.TrackInfo;
 import io.github.blaublue1303.engravedrecords.network.UploadChunkPayload;
@@ -220,7 +221,9 @@ public final class UploadManager {
         if (player.distanceToSqr(pos.getCenter()) > MAX_DISTANCE_SQR) {
             return null;
         }
-        return player.level().getBlockEntity(pos) instanceof RecordEngraverBlockEntity be ? be : null;
+        // Nur echte Graveure, nicht das Mikrofon (erbt nur die Plattenhalterung)
+        return player.level().getBlockEntity(pos) instanceof RecordEngraverBlockEntity be
+                && !(be instanceof MicrophoneBlockEntity) ? be : null;
     }
 
     /** Bricht die Sitzung eines Spielers ab (Abmelden, Protokollfehler, Zeitueberschreitung). */

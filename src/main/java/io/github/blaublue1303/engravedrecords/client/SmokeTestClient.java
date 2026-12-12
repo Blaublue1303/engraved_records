@@ -2,6 +2,8 @@ package io.github.blaublue1303.engravedrecords.client;
 
 import io.github.blaublue1303.engravedrecords.EngravedRecords;
 import io.github.blaublue1303.engravedrecords.ModContent;
+import io.github.blaublue1303.engravedrecords.block.MicrophoneBlock;
+import io.github.blaublue1303.engravedrecords.block.MicrophoneBlockEntity;
 import io.github.blaublue1303.engravedrecords.block.MusicBoxBlockEntity;
 import io.github.blaublue1303.engravedrecords.block.RecordEngraverBlock;
 import io.github.blaublue1303.engravedrecords.block.RecordEngraverBlockEntity;
@@ -10,6 +12,7 @@ import io.github.blaublue1303.engravedrecords.block.ThemeMusicBoxBlock;
 import io.github.blaublue1303.engravedrecords.block.ThemeMusicBoxBlockEntity;
 import io.github.blaublue1303.engravedrecords.item.TrackInfo;
 import io.github.blaublue1303.engravedrecords.mixin.client.LevelRendererAccessor;
+import io.github.blaublue1303.engravedrecords.server.RecordingManager;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.AccessibilityOnboardingScreen;
@@ -50,7 +53,7 @@ import java.util.List;
 public final class SmokeTestClient {
     public static final String PROPERTY = "engravedrecords.smoketest";
 
-    private enum Phase { WAIT_TITLE, LOADING_WORLD, BAD_UPLOAD, COOLDOWN, GOOD_UPLOAD, PLAYING, DONE }
+    private enum Phase { WAIT_TITLE, LOADING_WORLD, BAD_UPLOAD, COOLDOWN, GOOD_UPLOAD, PLAYING, MICROPHONE, DONE }
 
     private static Phase phase = Phase.WAIT_TITLE;
     private static int ticks;
@@ -58,6 +61,7 @@ public final class SmokeTestClient {
     private static BlockPos jukeboxPos;
     private static BlockPos musicBoxPos;
     private static BlockPos themePos;
+    private static BlockPos micPos;
     private static final List<String> failures = new ArrayList<>();
 
     private SmokeTestClient() {
@@ -112,6 +116,7 @@ public final class SmokeTestClient {
                         jukeboxPos = base.south(3).west(2);
                         musicBoxPos = base.south(3).east(2);
                         themePos = base.south(3).east(4);
+                        micPos = base.south(3).west(4);
                         mc.player.setYRot(0);
                         mc.player.setXRot(30);
                         IntegratedServer server = mc.getSingleplayerServer();
@@ -182,6 +187,30 @@ public final class SmokeTestClient {
                     }
                     if (ticks == 170) {
                         verifyThemeBox(mc);
+                        mc.setScreen(null);
+                        IntegratedServer server = mc.getSingleplayerServer();
+                        java.util.UUID id = mc.player.getUUID();
+                        server.execute(() -> startMicrophone(server.overworld(), server.getPlayerList().getPlayer(id)));
+                        next(Phase.MICROPHONE);
+                    }
+                }
+                case MICROPHONE -> {
+                    if (ticks == 5) {
+                        // zum Mikrofon schauen (liegt links vorne)
+                        mc.player.setYRot(53);
+                        mc.player.setXRot(25);
+                    }
+                    if (ticks == 50) {
+                        check(mc.level.getBlockState(micPos).getValue(MicrophoneBlock.RECORDING), "Mikrofon zeigt Aufnahme an");
+                        screenshot(mc, "engravedrecords-microphone.png");
+                    }
+                    if (ticks == 60) {
+                        IntegratedServer server = mc.getSingleplayerServer();
+                        java.util.UUID id = mc.player.getUUID();
+                        server.execute(() -> stopMicrophone(server.overworld(), id));
+                    }
+                    if (ticks == 160) {
+                        verifyMicrophone(mc);
                         finish(mc);
                     }
                 }
@@ -300,6 +329,68 @@ public final class SmokeTestClient {
         boolean audible = jukeboxSound != null && mc.getSoundManager().isActive(jukeboxSound);
         // Ohne Soundkarte (CI) kann der Sound-Engine fehlen, daher nur Info
         log("INFO Sound aktiv im Plattenspieler: {}, in der Musikbox: {}", audible, ClientMusicBoxes.isPlaying(musicBoxPos));
+    }
+
+    /** Mikrofon aufstellen und Aufnahme starten. Ton kommt direkt (im CI gibt es kein echtes Mikrofon). */
+    private static void startMicrophone(ServerLevel level, net.minecraft.server.level.ServerPlayer player) {
+        boolean voice = RecordingManager.isVoiceChatAvailable();
+        log("INFO Simple Voice Chat geladen: {}", net.neoforged.fml.ModList.get().isLoaded("voicechat"));
+        if (net.neoforged.fml.ModList.get().isLoaded("voicechat")) {
+            check(voice, "Voice-Chat-Plugin ist aktiv");
+        }
+        level.setBlockAndUpdate(micPos, ModContent.MICROPHONE.get().defaultBlockState()
+                .setValue(MicrophoneBlock.FACING, Direction.EAST));
+        if (!(level.getBlockEntity(micPos) instanceof MicrophoneBlockEntity mic)) {
+            check(false, "Mikrofon fehlt");
+            return;
+        }
+        mic.setRecord(new ItemStack(ModContent.BLANK_RECORD.get()));
+        check(RecordingManager.start(player, mic, true), "Aufnahme startet");
+        short[] tone = new short[48000 * 2];
+        for (int i = 0; i < tone.length; i++) {
+            double t = i / 48000.0;
+            // "Stimme": zwei Toene mit Lautstaerke-Huelle
+            tone[i] = (short) ((Math.sin(t * 2 * Math.PI * 220) + 0.5 * Math.sin(t * 2 * Math.PI * 330))
+                    * 7000 * Math.abs(Math.sin(t * Math.PI * 2)));
+        }
+        RecordingManager.feedForTest(player.getUUID(), tone);
+    }
+
+    private static void stopMicrophone(ServerLevel level, java.util.UUID player) {
+        RecordingManager.stop(level.getServer(), player, true);
+        if (level.getBlockEntity(micPos) instanceof MicrophoneBlockEntity mic
+                && level.getBlockEntity(jukeboxPos) instanceof JukeboxBlockEntity jukebox) {
+            log("Platte im Mikrofon: {}", TrackInfo.of(mic.getRecord()));
+            jukebox.popOutTheItem();
+            jukebox.setTheItem(mic.getRecord().copy());
+        }
+    }
+
+    private static void verifyMicrophone(Minecraft mc) {
+        if (!(mc.level.getBlockEntity(micPos) instanceof MicrophoneBlockEntity mic)) {
+            check(false, "Mikrofon fehlt auf dem Client");
+            return;
+        }
+        TrackInfo track = TrackInfo.of(mic.getRecord());
+        check(track != null, "Aufnahme wurde auf die Platte graviert");
+        check(!mc.level.getBlockState(micPos).getValue(MicrophoneBlock.RECORDING), "Mikrofon nimmt nicht mehr auf");
+        if (track == null) {
+            return;
+        }
+        Path cached = ClientTracks.cachedFile(track.id());
+        check(cached != null, "Aufnahme ist im Client-Cache");
+        SoundInstance jukeboxSound = ((LevelRendererAccessor) mc.levelRenderer)
+                .engravedrecords$getPlayingJukeboxSongs().get(jukeboxPos);
+        check(jukeboxSound instanceof RecordSoundInstance, "Plattenspieler spielt die Aufnahme (" + jukeboxSound + ")");
+        if (cached != null) {
+            try (net.minecraft.client.sounds.AudioStream stream = RecordSoundInstance.openStream(cached, false, 0).join()) {
+                int bytes = stream.read(8192).remaining();
+                check(bytes > 0 && stream.getFormat().getSampleRate() == 24000,
+                        "WAV-Aufnahme laesst sich abspielen (" + bytes + " Bytes, " + stream.getFormat() + ")");
+            } catch (Exception e) {
+                check(false, "WAV-Aufnahme laesst sich nicht oeffnen: " + e);
+            }
+        }
     }
 
     private static void screenshot(Minecraft mc, String name) {

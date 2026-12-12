@@ -57,7 +57,7 @@ public class EngraverScreen extends Screen {
                 list.filter(Files::isRegularFile)
                         .filter(p -> {
                             String n = p.getFileName().toString().toLowerCase(Locale.ROOT);
-                            return n.endsWith(".mp3") || n.endsWith(".ogg");
+                            return n.endsWith(".mp3") || n.endsWith(".ogg") || n.endsWith(".wav");
                         })
                         .sorted(Comparator.comparing(p -> p.getFileName().toString().toLowerCase(Locale.ROOT)))
                         .forEach(files::add);

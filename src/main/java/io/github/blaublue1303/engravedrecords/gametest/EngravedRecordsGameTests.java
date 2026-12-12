@@ -2,9 +2,14 @@ package io.github.blaublue1303.engravedrecords.gametest;
 
 import io.github.blaublue1303.engravedrecords.EngravedRecords;
 import io.github.blaublue1303.engravedrecords.ModContent;
+import io.github.blaublue1303.engravedrecords.block.MicrophoneBlock;
+import io.github.blaublue1303.engravedrecords.block.MicrophoneBlockEntity;
 import io.github.blaublue1303.engravedrecords.block.MusicBoxBlockEntity;
 import io.github.blaublue1303.engravedrecords.block.MusicBoxMode;
 import io.github.blaublue1303.engravedrecords.item.TrackInfo;
+import io.github.blaublue1303.engravedrecords.server.RecordingManager;
+import io.github.blaublue1303.engravedrecords.storage.TrackStorage;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
@@ -132,6 +137,51 @@ public final class EngravedRecordsGameTests {
         net.minecraft.nbt.CompoundTag tag = box.saveWithoutMetadata(helper.getLevel().registryAccess());
         box.loadWithComponents(tag, helper.getLevel().registryAccess());
         helper.assertTrue(box.getZones().size() == 1, "Bereiche gehen beim Speichern verloren");
+        helper.succeed();
+    }
+
+    /**
+     * Mikrofon ohne echten Voice-Chat: Ton wird direkt eingespeist. Prueft Start, Gravieren,
+     * Speichern als gepruefte WAV-Datei und dass der Block danach wieder frei ist.
+     */
+    @GameTest(template = EMPTY, timeoutTicks = 100)
+    public static void microphoneRecordsAndEngraves(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(1, 1, 1);
+        helper.setBlock(pos, ModContent.MICROPHONE.get());
+        if (!(helper.getBlockEntity(pos) instanceof MicrophoneBlockEntity mic)) {
+            helper.fail("Kein Mikrofon");
+            return;
+        }
+        mic.setRecord(new ItemStack(ModContent.BLANK_RECORD.get()));
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        BlockPos abs = helper.absolutePos(pos);
+        player.moveTo(abs.getX() + 0.5, abs.getY() + 1, abs.getZ() + 0.5);
+
+        // Ohne Simple Voice Chat muss der normale Start mit Hinweis abbrechen
+        if (!RecordingManager.isVoiceChatAvailable()) {
+            helper.assertFalse(RecordingManager.start(player, mic, false), "Start ohne Voice-Chat erlaubt");
+        }
+
+        helper.assertTrue(RecordingManager.start(player, mic, true), "Aufnahme startet nicht");
+        helper.assertTrue(helper.getLevel().getBlockState(abs).getValue(MicrophoneBlock.RECORDING), "Block zeigt keine Aufnahme");
+        helper.assertTrue(mic.isBusy(), "Mikrofon nicht belegt");
+        short[] tone = new short[48000 * 3 / 2];
+        for (int i = 0; i < tone.length; i++) {
+            tone[i] = (short) (Math.sin(i * 2 * Math.PI * 330 / 48000.0) * 10000);
+        }
+        RecordingManager.feedForTest(player.getUUID(), tone);
+        RecordingManager.stop(helper.getLevel().getServer(), player.getUUID(), true);
+
+        helper.assertFalse(RecordingManager.isRecording(player.getUUID()), "Aufnahme laeuft noch");
+        helper.assertFalse(mic.isBusy(), "Mikrofon noch belegt");
+        helper.assertFalse(helper.getLevel().getBlockState(abs).getValue(MicrophoneBlock.RECORDING), "Block zeigt noch Aufnahme");
+        helper.assertTrue(mic.getRecord().is(ModContent.ENGRAVED_RECORD.get()), "Platte wurde nicht graviert");
+        TrackInfo track = mic.getRecord().get(ModContent.TRACK.get());
+        helper.assertTrue(track != null && TrackStorage.exists(track.id()), "Aufnahme nicht gespeichert");
+        helper.assertTrue(Math.abs(track.durationTicks() - 30) <= 2, "Falsche Laenge: " + track.durationTicks());
+        byte[] stored = TrackStorage.read(track.id());
+        helper.assertTrue(stored != null && stored.length > 44 && stored[0] == 'R' && stored[8] == 'W', "Keine WAV-Datei gespeichert");
+        helper.getLevel().getServer().getPlayerList().remove(player);
         helper.succeed();
     }
 }

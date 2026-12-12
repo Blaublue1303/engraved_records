@@ -52,5 +52,15 @@
   "engravedrecords.theme_box.no_record": "Keine Platte drin",
   "engravedrecords.theme_box.insert_map": "Lege eine ausgefüllte Karte in die Themen-Musikbox (Rechtsklick mit der Karte)",
   "engravedrecords.theme_box.help": "Ziehen: neuer Bereich · Klick: auswählen",
-  "engravedrecords.theme_box.wrong_dimension": "Diese Karte gehört zu einer anderen Dimension"
+  "engravedrecords.theme_box.wrong_dimension": "Diese Karte gehört zu einer anderen Dimension",
+  "block.engravedrecords.microphone": "Mikrofon",
+  "engravedrecords.mic.insert_blank": "Leg eine leere Schallplatte ins Mikrofon.",
+  "engravedrecords.mic.started": "Aufnahme läuft! Sprich oder sing jetzt über den Voice-Chat. Rechtsklick aufs Mikrofon beendet die Aufnahme (höchstens %s Sekunden).",
+  "engravedrecords.mic.recording": "● REC %s / %s – Rechtsklick zum Beenden",
+  "engravedrecords.mic.too_far": "Du bist zu weit vom Mikrofon weg, die Aufnahme wurde beendet.",
+  "engravedrecords.mic.error.no_voicechat": "Für das Mikrofon brauchst du die Mod Simple Voice Chat (auf dem Server und bei dir).",
+  "engravedrecords.mic.error.not_connected": "Du bist nicht mit dem Voice-Chat verbunden. Prüfe Simple Voice Chat (Taste V) und versuch es nochmal.",
+  "engravedrecords.mic.error.elsewhere": "Du nimmst gerade an einem anderen Mikrofon auf.",
+  "engravedrecords.mic.error.nothing": "Es wurde nichts aufgenommen. Ist dein Mikrofon im Voice-Chat an (Push-to-Talk gedrückt halten)?",
+  "engravedrecords.upload.error.wav_format": "Nur unkomprimierte 16-Bit-WAV-Dateien werden unterstützt."
 }

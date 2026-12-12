@@ -9,6 +9,8 @@ Erste Version. Erstellt mit KI-Unterstuetzung (Claude von Anthropic).
 - Gravierte Platten laufen im normalen Plattenspieler (inkl. Trichter, Komparator)
 - Musikbox mit drei Modi: Redstone einmal, Redstone Schleife, immer Schleife
 - Themen-Musikbox: Bereiche auf einer Karte einzeichnen, Lautstaerke pro Bereich, ueberall im Bereich hoerbar
+- Mikrofon: per Simple Voice Chat (optional) etwas aufnehmen und direkt auf eine Platte gravieren
+- WAV-Dateien (16 Bit) werden auch unterstuetzt
 - Server prueft jede Datei komplett (jedes Audio-Paket wird dekodiert), entfernt Metadaten und
   baut eine saubere Datei; Limits fuer Groesse, Laenge, Gesamtspeicher und Wartezeit einstellbar
 - Lieder werden auf dem Server gespeichert und automatisch an alle Spieler mit der Mod verteilt

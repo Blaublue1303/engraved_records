@@ -72,13 +72,16 @@ public class RecordSoundInstance extends AbstractSoundInstance {
         return openStream(file, loop, skipTicks);
     }
 
-    /** Oeffnet ein Lied aus dem Cache (MP3 oder OGG, am Inhalt erkannt), optional als Schleife und ab einer Stelle. */
+    /** Oeffnet ein Lied aus dem Cache (MP3, OGG oder WAV, am Inhalt erkannt), optional als Schleife und ab einer Stelle. */
     static CompletableFuture<AudioStream> openStream(Path file, boolean loop, long skipTicks) {
         return CompletableFuture.supplyAsync(() -> {
             try {
                 InputStream in = new BufferedInputStream(Files.newInputStream(file));
-                boolean ogg = isOgg(file);
-                LoopingAudioStream.AudioStreamProvider provider = ogg ? JOrbisAudioStream::new : Mp3AudioStream::new;
+                LoopingAudioStream.AudioStreamProvider provider = switch (detect(file)) {
+                    case 0 -> JOrbisAudioStream::new;
+                    case 1 -> WavAudioStream::new;
+                    default -> Mp3AudioStream::new;
+                };
                 AudioStream stream = loop ? new LoopingAudioStream(provider, in) : provider.create(in);
                 long skipFrames = (long) (Math.max(0, skipTicks) / 20.0 * stream.getFormat().getSampleRate());
                 return (AudioStream) new TrackAudioStream(stream, skipFrames);
@@ -88,10 +91,18 @@ public class RecordSoundInstance extends AbstractSoundInstance {
         }, Util.backgroundExecutor());
     }
 
-    private static boolean isOgg(Path file) throws IOException {
+    /** 0 = OGG, 1 = WAV, 2 = MP3 (am Inhalt erkannt). */
+    private static int detect(Path file) throws IOException {
         try (InputStream in = Files.newInputStream(file)) {
-            byte[] head = in.readNBytes(4);
-            return head.length == 4 && head[0] == 'O' && head[1] == 'g' && head[2] == 'g' && head[3] == 'S';
+            byte[] head = in.readNBytes(12);
+            if (head.length >= 4 && head[0] == 'O' && head[1] == 'g' && head[2] == 'g' && head[3] == 'S') {
+                return 0;
+            }
+            if (head.length == 12 && head[0] == 'R' && head[1] == 'I' && head[2] == 'F' && head[3] == 'F'
+                    && head[8] == 'W' && head[9] == 'A' && head[10] == 'V' && head[11] == 'E') {
+                return 1;
+            }
+            return 2;
         }
     }
 }

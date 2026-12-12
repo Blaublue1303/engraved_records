@@ -41,6 +41,14 @@ jobs:
           cp src/test/resources/stereo.mp3 run-smoke/engraved_records/test.mp3
           cp src/test/resources/junk_middle.mp3 run-smoke/engraved_records/bad.mp3
           cp src/test/resources/mono.ogg run-smoke/engraved_records/auch-ogg.ogg
+      - name: Simple Voice Chat installieren (fuer das Mikrofon)
+        run: |
+          mkdir -p run-smoke/mods
+          URL=$(curl -sf -A "engraved-records-ci" 'https://api.modrinth.com/v2/project/simple-voice-chat/version?loaders=%5B%22neoforge%22%5D&game_versions=%5B%221.21.1%22%5D' \
+            | jq -r '[.[] | select(.version_type=="release")][0].files[] | select(.primary) | .url')
+          echo "Simple Voice Chat: $URL"
+          curl -sfL -o run-smoke/mods/voicechat.jar "$URL"
+          ls -la run-smoke/mods
       - name: Client-Test
         timeout-minutes: 20
         env:

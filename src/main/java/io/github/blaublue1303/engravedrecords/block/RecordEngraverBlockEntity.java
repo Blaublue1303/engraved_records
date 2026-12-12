@@ -6,6 +6,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
@@ -19,7 +20,11 @@ public class RecordEngraverBlockEntity extends SyncedBlockEntity {
     private UUID busyBy;
 
     public RecordEngraverBlockEntity(BlockPos pos, BlockState state) {
-        super(ModContent.RECORD_ENGRAVER_BE.get(), pos, state);
+        this(ModContent.RECORD_ENGRAVER_BE.get(), pos, state);
+    }
+
+    protected RecordEngraverBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
+        super(type, pos, state);
     }
 
     public ItemStack getRecord() {
@@ -36,6 +41,11 @@ public class RecordEngraverBlockEntity extends SyncedBlockEntity {
 
     public boolean isBusy() {
         return busyBy != null;
+    }
+
+    @Nullable
+    public UUID getBusyBy() {
+        return busyBy;
     }
 
     public void setBusy(@Nullable UUID player) {

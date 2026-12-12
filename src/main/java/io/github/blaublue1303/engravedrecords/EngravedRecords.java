@@ -2,6 +2,7 @@ package io.github.blaublue1303.engravedrecords;
 
 import com.mojang.logging.LogUtils;
 import io.github.blaublue1303.engravedrecords.network.ModNetwork;
+import io.github.blaublue1303.engravedrecords.server.RecordingManager;
 import io.github.blaublue1303.engravedrecords.server.TrackSender;
 import io.github.blaublue1303.engravedrecords.server.UploadManager;
 import io.github.blaublue1303.engravedrecords.storage.TrackStorage;
@@ -29,10 +30,11 @@ import org.slf4j.Logger;
  * <p>Ueberblick:
  * <ul>
  *   <li>{@link ModContent}: Bloecke, Items, Block-Entities, Datenkomponente</li>
- *   <li>{@code audio}: strenge Pruefung und Neuaufbau hochgeladener OGG-Dateien</li>
+ *   <li>{@code audio}: strenge Pruefung und Neuaufbau hochgeladener MP3-, OGG- und WAV-Dateien</li>
  *   <li>{@code storage}: Ablage der gepruefen Lieder im Weltordner</li>
  *   <li>{@code server}: Upload-Sitzungen und Verteilen der Lieder an die Spieler</li>
  *   <li>{@code client}: Download-Cache, Abspielen, Graveur-Bildschirm</li>
+ *   <li>{@code compat.voicechat}: Mikrofon-Aufnahmen ueber Simple Voice Chat (optional)</li>
  *   <li>{@code mixin}: Anbindung an den normalen Plattenspieler</li>
  * </ul>
  */
@@ -68,6 +70,7 @@ public final class EngravedRecords {
             event.accept(ModContent.RECORD_ENGRAVER_ITEM.get());
             event.accept(ModContent.MUSIC_BOX_ITEM.get());
             event.accept(ModContent.THEME_MUSIC_BOX_ITEM.get());
+            event.accept(ModContent.MICROPHONE_ITEM.get());
         } else if (event.getTabKey() == CreativeModeTabs.REDSTONE_BLOCKS) {
             event.accept(ModContent.MUSIC_BOX_ITEM.get());
             event.accept(ModContent.THEME_MUSIC_BOX_ITEM.get());
@@ -80,18 +83,21 @@ public final class EngravedRecords {
 
     private static void onServerStopped(ServerStoppedEvent event) {
         UploadManager.clear();
+        RecordingManager.clear();
         TrackSender.clear();
         TrackStorage.shutdown();
     }
 
     private static void onServerTick(ServerTickEvent.Post event) {
         UploadManager.tick(event.getServer());
+        RecordingManager.tick(event.getServer());
         TrackSender.tick(event.getServer());
     }
 
     private static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             UploadManager.cancel(player, false);
+            RecordingManager.onLogout(player);
             TrackSender.forget(player.getUUID());
         }
     }
