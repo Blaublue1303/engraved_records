@@ -23,6 +23,16 @@ Minecraft-Mod fuer **NeoForge 1.21.1**: Brenne deine eigene Musik auf Schallplat
 - Komparator: 15 waehrend sie spielt, 1 mit Platte, 0 ohne.
 - Spieler, die spaeter dazukommen, hoeren dieselbe Stelle im Lied.
 
+### Themen-Musikbox
+- Craften: Musikbox + leere Karte.
+- Rechtsklick mit **ausgefuellter Karte**: Karte einlegen. Rechtsklick mit gravierter Platte: Platte einlegen.
+- Rechtsklick mit leerer Hand: Menue mit der Karte. **Ziehen** mit der Maus zeichnet einen Bereich,
+  **Klicken** waehlt einen Bereich aus (Lautstaerke einstellen oder loeschen). Bis zu 16 Bereiche.
+- In einem Bereich hoert man die Musik ueberall gleich laut (nicht nur um den Block herum).
+  Ueberlappen sich Bereiche, gilt der lauteste; am Rand wird es ueber 6 Bloecke weich leiser.
+- Gleiche Modi wie die Musikbox (Redstone einmal / Schleife / immer). Schleichen + Rechtsklick: Platte heraus.
+- Hinweis: Die Box muss beim Spieler geladen sein (Sichtweite), sonst hoert er sie nicht.
+
 ## Server und Sicherheit
 
 - Die Mod muss auf **Server und Client** installiert sein. Jeder Spieler mit der Mod hoert die Lieder.

@@ -11,7 +11,8 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
  * Server → Client: Menue der Themen-Musikbox oeffnen. Enthaelt die Kartenpixel (128 x 128) und wo die
  * Karte in der Welt liegt. {@code scale == -1}: keine Karte eingelegt.
  */
-public record OpenThemeBoxPayload(BlockPos pos, int centerX, int centerZ, int scale, byte[] colors)
+public record OpenThemeBoxPayload(BlockPos pos, int centerX, int centerZ, int scale, byte[] colors,
+                                  java.util.List<io.github.blaublue1303.engravedrecords.block.SoundZone> zones)
         implements CustomPacketPayload {
     public static final Type<OpenThemeBoxPayload> TYPE = new Type<>(EngravedRecords.id("open_theme_box"));
     public static final StreamCodec<FriendlyByteBuf, OpenThemeBoxPayload> STREAM_CODEC = StreamCodec.composite(
@@ -20,6 +21,7 @@ public record OpenThemeBoxPayload(BlockPos pos, int centerX, int centerZ, int sc
             ByteBufCodecs.VAR_INT, OpenThemeBoxPayload::centerZ,
             ByteBufCodecs.VAR_INT, OpenThemeBoxPayload::scale,
             ByteBufCodecs.byteArray(128 * 128), OpenThemeBoxPayload::colors,
+            io.github.blaublue1303.engravedrecords.block.SoundZone.LIST_STREAM_CODEC, OpenThemeBoxPayload::zones,
             OpenThemeBoxPayload::new);
 
     @Override

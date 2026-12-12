@@ -74,10 +74,7 @@ public class ThemeBoxScreen extends Screen {
             texture = new DynamicTexture(image);
             Minecraft.getInstance().getTextureManager().register(MAP_TEXTURE, texture);
         }
-        ThemeMusicBoxBlockEntity be = box();
-        if (be != null) {
-            zones.addAll(be.getZones());
-        }
+        zones.addAll(msg.zones());
     }
 
     @Nullable
@@ -286,8 +283,11 @@ public class ThemeBoxScreen extends Screen {
         if (mc.player != null) {
             marker(g, left, top, mc.player.getX(), mc.player.getZ(), 0xFFFFFFFF);
         }
-        g.drawString(font, Component.translatable("engravedrecords.theme_box.help").withStyle(ChatFormatting.GRAY),
-                left, top + MAP + 4, 0xFFFFFF);
+        List<net.minecraft.util.FormattedCharSequence> help =
+                font.split(Component.translatable("engravedrecords.theme_box.help").withStyle(ChatFormatting.GRAY), MAP);
+        for (int i = 0; i < Math.min(2, help.size()); i++) {
+            g.drawString(font, help.get(i), left, top + MAP + 4 + i * 10, 0xFFFFFF);
+        }
     }
 
     private void marker(GuiGraphics g, int left, int top, double wx, double wz, int color) {

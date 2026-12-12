@@ -109,7 +109,8 @@ public class ThemeMusicBoxBlock extends MusicBoxBlock {
                 player.displayClientMessage(Component.translatable("engravedrecords.theme_box.wrong_dimension"), true);
             }
         }
-        PacketDistributor.sendToPlayer(player, new OpenThemeBoxPayload(be.getBlockPos(), centerX, centerZ, scale, colors));
+        PacketDistributor.sendToPlayer(player, new OpenThemeBoxPayload(be.getBlockPos(), centerX, centerZ, scale, colors,
+                java.util.List.copyOf(be.getZones())));
     }
 
     static void give(Player player, ItemStack stack) {

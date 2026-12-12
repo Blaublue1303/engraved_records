@@ -250,7 +250,13 @@ public final class SmokeTestClient {
             return;
         }
         ItemStack map = net.minecraft.world.item.MapItem.create(level, themePos.getX(), themePos.getZ(), (byte) 0, true, false);
-        net.minecraft.world.item.MapItem.renderBiomePreviewMap(level, map);
+        net.minecraft.world.level.saveddata.maps.MapItemSavedData data = net.minecraft.world.item.MapItem.getSavedData(map, level);
+        if (data != null) {
+            // Karte "erkunden", wie wenn der Spieler sie in der Hand haelt
+            for (int i = 0; i < 64; i++) {
+                ((net.minecraft.world.item.MapItem) map.getItem()).update(level, player, data);
+            }
+        }
         box.setMap(map);
         BlockPos p = player.blockPosition();
         box.setZones(java.util.List.of(
