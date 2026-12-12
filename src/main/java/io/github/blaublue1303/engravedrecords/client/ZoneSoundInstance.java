@@ -27,7 +27,8 @@ public class ZoneSoundInstance extends AbstractTickableSoundInstance {
     private final DoubleSupplier targetVolume;
 
     public ZoneSoundInstance(TrackInfo track, Path file, boolean loop, long skipTicks, DoubleSupplier targetVolume) {
-        super(EngravedRecords.id("track/" + track.id()), SoundSource.RECORDS, SoundInstance.createUnseededRandom());
+        super(net.minecraft.sounds.SoundEvent.createVariableRangeEvent(EngravedRecords.id("track/" + track.id())),
+                SoundSource.RECORDS, SoundInstance.createUnseededRandom());
         this.file = file;
         this.loop = loop;
         this.skipTicks = skipTicks;
