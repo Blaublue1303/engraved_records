@@ -49,6 +49,9 @@ jobs:
           xvfb-run -a -s "-screen 0 1920x1080x24" ./gradlew runClientSmoke || true
           grep "\[smoke\]" run-smoke/logs/latest.log || true
           grep -q "\[smoke\] PASS" run-smoke/logs/latest.log
+      - name: Screenshots ins Log (zum Anschauen ohne Download)
+        if: always()
+        run: for f in run-smoke/screenshots/*.png; do echo "IMG $f"; base64 -w0 "$f"; echo; done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
