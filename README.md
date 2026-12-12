@@ -8,9 +8,8 @@ Minecraft-Mod fuer **NeoForge 1.21.1**: Brenne deine eigene Musik auf Schallplat
 
 1. **Leere Schallplatte** craften (schwarzer Farbstoff um einen Eisenklumpen).
 2. **Plattengraveur** craften und hinstellen, leere Platte hineinlegen (Rechtsklick mit der Platte).
-3. Deine Musik als **OGG-Datei** in den Ordner `.minecraft/engraved_records/` legen
-   (Knopf "Ordner oeffnen" im Graveur). MP3 & Co. vorher umwandeln, z. B. mit Audacity
-   (Exportieren → OGG Vorbis).
+3. Deine Musik als **MP3-Datei** in den Ordner `.minecraft/engraved_records/` legen
+   (Knopf "Ordner oeffnen" im Graveur). OGG-Vorbis-Dateien gehen auch.
 4. Mit leerer Hand auf den Graveur klicken, Datei auswaehlen, Titel eingeben, **Gravieren**.
 5. Platte mit leerer Hand herausnehmen. Sie laeuft in jedem **normalen Plattenspieler**
    oder in der **Musikbox**.
@@ -27,11 +26,15 @@ Minecraft-Mod fuer **NeoForge 1.21.1**: Brenne deine eigene Musik auf Schallplat
 ## Server und Sicherheit
 
 - Die Mod muss auf **Server und Client** installiert sein. Jeder Spieler mit der Mod hoert die Lieder.
-- Hochgeladene Dateien werden auf dem Server **komplett geprueft**: Es muss eine Ogg-Datei mit genau
-  einem Vorbis-Tonstream sein, jede Seite wird per Pruefsumme kontrolliert und **jedes Audio-Paket
-  wird dekodiert**. Zusaetzliche Daten, Bilder, Metadaten oder weitere Streams fuehren zur Ablehnung
-  bzw. werden entfernt: gespeichert wird eine **neu aufgebaute, saubere Datei**.
-- Gespeichert wird im Weltordner unter `engravedrecords/<sha256>.ogg`. Clients pruefen beim Download
+- Hochgeladene Dateien werden auf dem Server **komplett geprueft**:
+  - **MP3**: Tags (ID3, APE, eingebettete Bilder) werden entfernt, der Rest muss aus lueckenlosen
+    MPEG-Layer-III-Frames bestehen, und **jeder Frame wird dekodiert**.
+  - **OGG**: genau ein Vorbis-Tonstream, jede Seite per Pruefsumme kontrolliert, **jedes Audio-Paket
+    wird dekodiert**.
+  - Fremde Daten mitten in der Datei fuehren zur Ablehnung. Gespeichert wird eine **neu aufgebaute,
+    saubere Datei**, die nur die gepruefen Audiodaten enthaelt.
+- Gespeichert wird im Weltordner unter `engravedrecords/<sha256>.ogg` (der Name ist auch bei MP3 so,
+  das Format wird am Inhalt erkannt). Clients pruefen beim Download
   die Pruefsumme und speichern die Lieder in `.minecraft/engravedrecords_cache/`.
 - Einstellungen in `world/serverconfig/engravedrecords-server.toml`:
   max. Dateigroesse (8 MB), max. Laenge (600 s), Gesamtspeicher (1024 MB),
@@ -50,5 +53,5 @@ Veroeffentlichen: Version in `gradle.properties` und `CHANGELOG.md` eintragen, T
 
 ## Lizenz
 
-MIT, siehe `LICENSE`. Der eingebettete Ogg-Vorbis-Decoder JOrbis (JCraft) steht unter der LGPL,
+MIT, siehe `LICENSE`. Die eingebetteten Decoder JOrbis (OGG, JCraft) und JLayer (MP3, JavaZOOM) stehen unter der LGPL,
 siehe `src/main/java/io/github/blaublue1303/engravedrecords/thirdparty/README.md`.

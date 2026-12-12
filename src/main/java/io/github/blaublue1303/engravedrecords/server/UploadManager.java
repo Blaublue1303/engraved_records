@@ -2,6 +2,7 @@ package io.github.blaublue1303.engravedrecords.server;
 
 import io.github.blaublue1303.engravedrecords.Config;
 import io.github.blaublue1303.engravedrecords.EngravedRecords;
+import io.github.blaublue1303.engravedrecords.audio.AudioSanitizer;
 import io.github.blaublue1303.engravedrecords.audio.OggVorbisSanitizer;
 import io.github.blaublue1303.engravedrecords.block.RecordEngraverBlockEntity;
 import io.github.blaublue1303.engravedrecords.item.TrackInfo;
@@ -147,7 +148,7 @@ public final class UploadManager {
             OggVorbisSanitizer.Result result = null;
             Component error = null;
             try {
-                result = OggVorbisSanitizer.sanitize(upload, maxSeconds);
+                result = AudioSanitizer.sanitize(upload, maxSeconds);
             } catch (OggVorbisSanitizer.InvalidAudioException e) {
                 error = Component.translatable(e.translationKey(), e.args());
             } catch (Throwable t) {

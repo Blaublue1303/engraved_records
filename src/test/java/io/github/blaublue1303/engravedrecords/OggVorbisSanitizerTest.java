@@ -50,7 +50,7 @@ class OggVorbisSanitizerTest {
 
     @Test
     void rejectsBadFiles() throws Exception {
-        assertEquals("engravedrecords.upload.error.not_ogg", reject("fake.mp3", 600));
+        assertEquals("engravedrecords.upload.error.not_audio", reject("fake.mp3", 600));
         assertEquals("engravedrecords.upload.error.extra_data", reject("trailing.ogg", 600));
         assertEquals("engravedrecords.upload.error.extra_data", reject("truncated.ogg", 600));
         assertEquals("engravedrecords.upload.error.multiple_streams", reject("multi.ogg", 600));

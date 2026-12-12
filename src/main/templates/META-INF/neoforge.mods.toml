@@ -9,7 +9,7 @@ version="${mod_version}"
 displayName="${mod_name}"
 logoFile="logo.png"
 authors="${mod_authors}"
-credits="Erstellt mit KI-Unterstuetzung (Claude von Anthropic) / Made with AI assistance (Claude by Anthropic). Ogg-Vorbis-Decoder: JOrbis von JCraft (LGPL)."
+credits="Erstellt mit KI-Unterstuetzung (Claude von Anthropic) / Made with AI assistance (Claude by Anthropic). Decoder: JOrbis von JCraft und JLayer von JavaZOOM (beide LGPL)."
 description='''${mod_description}'''
 
 [[mixins]]

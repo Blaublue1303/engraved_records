@@ -38,8 +38,9 @@ jobs:
       - name: Testdateien in den Musikordner legen
         run: |
           mkdir -p run-smoke/engraved_records
-          cp src/test/resources/stereo.ogg run-smoke/engraved_records/test.ogg
-          cp src/test/resources/trailing.ogg run-smoke/engraved_records/bad.ogg
+          cp src/test/resources/stereo.mp3 run-smoke/engraved_records/test.mp3
+          cp src/test/resources/junk_middle.mp3 run-smoke/engraved_records/bad.mp3
+          cp src/test/resources/mono.ogg run-smoke/engraved_records/auch-ogg.ogg
       - name: Client-Test
         timeout-minutes: 20
         env:

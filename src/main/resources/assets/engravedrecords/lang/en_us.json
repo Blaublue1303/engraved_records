@@ -7,10 +7,9 @@
   "block.engravedrecords.music_box": "Music Box",
   "jukebox_song.engravedrecords.engraved": "Custom recording",
   "engravedrecords.untitled": "Untitled",
-
   "engravedrecords.engraver.insert_blank": "Put a blank record in first",
-  "engravedrecords.screen.hint": "Put OGG files into the folder and pick one",
-  "engravedrecords.screen.no_files": "No OGG files found in the folder",
+  "engravedrecords.screen.hint": "Put MP3 files into the folder and pick one",
+  "engravedrecords.screen.no_files": "No MP3 files found in the folder",
   "engravedrecords.screen.title": "Record title",
   "engravedrecords.screen.engrave": "Engrave",
   "engravedrecords.screen.open_folder": "Open folder",
@@ -18,7 +17,6 @@
   "engravedrecords.screen.status.waiting": "Waiting for the server …",
   "engravedrecords.screen.status.sending": "Uploading … %s %%",
   "engravedrecords.screen.status.validating": "Server is checking the file …",
-
   "engravedrecords.upload.done": "Done! \"%s\" (%s) is now on the record.",
   "engravedrecords.upload.error.busy": "You are already uploading a song.",
   "engravedrecords.upload.error.engraver_busy": "This engraver is busy.",
@@ -31,18 +29,18 @@
   "engravedrecords.upload.error.aborted": "Upload aborted.",
   "engravedrecords.upload.error.read": "The file could not be read.",
   "engravedrecords.upload.error.save": "The server could not save the song.",
-  "engravedrecords.upload.error.not_ogg": "This is not an OGG file. Please convert MP3 and other formats to OGG first (e.g. with Audacity).",
-  "engravedrecords.upload.error.not_vorbis": "The OGG file does not contain Vorbis audio (Opus is not supported).",
+  "engravedrecords.upload.error.not_vorbis": "This OGG file is not supported. Better use an MP3.",
   "engravedrecords.upload.error.corrupt": "The file is damaged or invalid.",
   "engravedrecords.upload.error.extra_data": "The file contains extra data and was rejected.",
-  "engravedrecords.upload.error.multiple_streams": "The file contains more than one audio track or images/video.",
+  "engravedrecords.upload.error.multiple_streams": "The file contains more than one audio track or video.",
   "engravedrecords.upload.error.channels": "Unsupported channel count (%s). Allowed: mono or stereo.",
   "engravedrecords.upload.error.rate": "Unsupported sample rate (%s Hz).",
   "engravedrecords.upload.error.timeout": "Checking the file took too long.",
-
   "engravedrecords.music_box.mode": "Mode: %s",
   "engravedrecords.music_box.mode.redstone_once": "Redstone – play once",
   "engravedrecords.music_box.mode.redstone_loop": "Redstone – loop",
   "engravedrecords.music_box.mode.always": "Always – loop",
-  "engravedrecords.music_box.needs_redstone": "Give the music box a redstone signal (sneak + right-click changes the mode)"
+  "engravedrecords.music_box.needs_redstone": "Give the music box a redstone signal (sneak + right-click changes the mode)",
+  "engravedrecords.upload.error.not_audio": "This is not an MP3 file (or it is broken).",
+  "engravedrecords.upload.error.mixed_format": "The MP3 file changes its format midway and was rejected."
 }

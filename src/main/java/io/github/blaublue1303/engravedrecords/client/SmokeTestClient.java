@@ -120,7 +120,7 @@ public final class SmokeTestClient {
                     }
                     if (ticks == 40) {
                         screenshot(mc, "engravedrecords-screen.png");
-                        ClientUploader.start(engraverPos, EngraverScreen.musicDir().resolve("bad.ogg"), "Kaputt");
+                        ClientUploader.start(engraverPos, EngraverScreen.musicDir().resolve("bad.mp3"), "Kaputt");
                     }
                     if (ticks > 40 && ClientUploader.state() == ClientUploader.State.FAILED) {
                         String msg = ClientUploader.statusLine().getString();
@@ -138,7 +138,7 @@ public final class SmokeTestClient {
                 case COOLDOWN -> {
                     if (ticks > 230) {
                         ClientUploader.acknowledge();
-                        ClientUploader.start(engraverPos, EngraverScreen.musicDir().resolve("test.ogg"), "Testlied");
+                        ClientUploader.start(engraverPos, EngraverScreen.musicDir().resolve("test.mp3"), "Testlied");
                         next(Phase.GOOD_UPLOAD);
                     }
                 }

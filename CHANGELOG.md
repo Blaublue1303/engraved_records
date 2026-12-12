@@ -5,7 +5,7 @@
 Erste Version. Erstellt mit KI-Unterstuetzung (Claude von Anthropic).
 
 - Leere Schallplatte, gravierte Schallplatte
-- Plattengraveur: eigene OGG-Dateien aus `.minecraft/engraved_records/` auf eine Platte brennen
+- Plattengraveur: eigene MP3-Dateien (oder OGG) aus `.minecraft/engraved_records/` auf eine Platte brennen
 - Gravierte Platten laufen im normalen Plattenspieler (inkl. Trichter, Komparator)
 - Musikbox mit drei Modi: Redstone einmal, Redstone Schleife, immer Schleife
 - Server prueft jede Datei komplett (jedes Audio-Paket wird dekodiert), entfernt Metadaten und

@@ -7,10 +7,9 @@
   "block.engravedrecords.music_box": "Musikbox",
   "jukebox_song.engravedrecords.engraved": "Eigene Aufnahme",
   "engravedrecords.untitled": "Ohne Titel",
-
   "engravedrecords.engraver.insert_blank": "Lege zuerst eine leere Schallplatte hinein",
-  "engravedrecords.screen.hint": "Lege OGG-Dateien in den Ordner und wähle eine aus",
-  "engravedrecords.screen.no_files": "Keine OGG-Dateien im Ordner gefunden",
+  "engravedrecords.screen.hint": "Lege MP3-Dateien in den Ordner und wähle eine aus",
+  "engravedrecords.screen.no_files": "Keine MP3-Dateien im Ordner gefunden",
   "engravedrecords.screen.title": "Titel der Platte",
   "engravedrecords.screen.engrave": "Gravieren",
   "engravedrecords.screen.open_folder": "Ordner öffnen",
@@ -18,7 +17,6 @@
   "engravedrecords.screen.status.waiting": "Warte auf den Server …",
   "engravedrecords.screen.status.sending": "Lade hoch … %s %%",
   "engravedrecords.screen.status.validating": "Server prüft die Datei …",
-
   "engravedrecords.upload.done": "Fertig! „%s“ (%s) ist jetzt auf der Platte.",
   "engravedrecords.upload.error.busy": "Du lädst schon ein Lied hoch.",
   "engravedrecords.upload.error.engraver_busy": "Dieser Graveur arbeitet gerade.",
@@ -31,18 +29,18 @@
   "engravedrecords.upload.error.aborted": "Upload abgebrochen.",
   "engravedrecords.upload.error.read": "Die Datei konnte nicht gelesen werden.",
   "engravedrecords.upload.error.save": "Der Server konnte das Lied nicht speichern.",
-  "engravedrecords.upload.error.not_ogg": "Das ist keine OGG-Datei. MP3 und andere Formate bitte vorher in OGG umwandeln (z. B. mit Audacity).",
-  "engravedrecords.upload.error.not_vorbis": "Die OGG-Datei enthält kein Vorbis-Audio (z. B. Opus wird nicht unterstützt).",
+  "engravedrecords.upload.error.not_vorbis": "Diese OGG-Datei wird nicht unterstützt. Nimm am besten eine MP3.",
   "engravedrecords.upload.error.corrupt": "Die Datei ist beschädigt oder ungültig.",
   "engravedrecords.upload.error.extra_data": "Die Datei enthält zusätzliche Daten und wurde abgelehnt.",
-  "engravedrecords.upload.error.multiple_streams": "Die Datei enthält mehr als eine Tonspur oder Bilder/Video.",
+  "engravedrecords.upload.error.multiple_streams": "Die Datei enthält mehr als eine Tonspur oder Video.",
   "engravedrecords.upload.error.channels": "Nicht unterstützte Kanalanzahl (%s). Erlaubt: Mono oder Stereo.",
   "engravedrecords.upload.error.rate": "Nicht unterstützte Abtastrate (%s Hz).",
   "engravedrecords.upload.error.timeout": "Die Prüfung hat zu lange gedauert.",
-
   "engravedrecords.music_box.mode": "Modus: %s",
   "engravedrecords.music_box.mode.redstone_once": "Redstone – einmal abspielen",
   "engravedrecords.music_box.mode.redstone_loop": "Redstone – in Schleife",
   "engravedrecords.music_box.mode.always": "Immer – in Schleife",
-  "engravedrecords.music_box.needs_redstone": "Gib der Musikbox ein Redstone-Signal (Schleichen + Rechtsklick wechselt den Modus)"
+  "engravedrecords.music_box.needs_redstone": "Gib der Musikbox ein Redstone-Signal (Schleichen + Rechtsklick wechselt den Modus)",
+  "engravedrecords.upload.error.not_audio": "Das ist keine MP3-Datei (oder sie ist kaputt).",
+  "engravedrecords.upload.error.mixed_format": "Die MP3-Datei wechselt mittendrin das Format und wurde abgelehnt."
 }

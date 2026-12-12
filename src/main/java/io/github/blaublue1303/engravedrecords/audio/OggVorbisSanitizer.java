@@ -89,7 +89,7 @@ public final class OggVorbisSanitizer {
     private static Result sanitizeUnchecked(byte[] input, int maxSeconds) throws InvalidAudioException {
         long start = System.nanoTime();
         if (input.length < 58 || input[0] != 'O' || input[1] != 'g' || input[2] != 'g' || input[3] != 'S') {
-            throw new InvalidAudioException("engravedrecords.upload.error.not_ogg");
+            throw new InvalidAudioException("engravedrecords.upload.error.not_audio");
         }
 
         // ---------------------------------------------------------------- 1. Seiten lesen

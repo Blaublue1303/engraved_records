@@ -22,7 +22,7 @@ import java.util.Locale;
 import java.util.stream.Stream;
 
 /**
- * Bildschirm des Plattengraveurs: zeigt die OGG-Dateien aus {@code .minecraft/engraved_records/},
+ * Bildschirm des Plattengraveurs: zeigt die MP3- und OGG-Dateien aus {@code .minecraft/engraved_records/},
  * laesst einen Titel eingeben und startet das Gravieren.
  */
 public class EngraverScreen extends Screen {
@@ -55,7 +55,10 @@ public class EngraverScreen extends Screen {
             Files.createDirectories(dir);
             try (Stream<Path> list = Files.list(dir)) {
                 list.filter(Files::isRegularFile)
-                        .filter(p -> p.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".ogg"))
+                        .filter(p -> {
+                            String n = p.getFileName().toString().toLowerCase(Locale.ROOT);
+                            return n.endsWith(".mp3") || n.endsWith(".ogg");
+                        })
                         .sorted(Comparator.comparing(p -> p.getFileName().toString().toLowerCase(Locale.ROOT)))
                         .forEach(files::add);
             }

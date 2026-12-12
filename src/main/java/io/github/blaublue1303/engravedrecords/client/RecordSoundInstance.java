@@ -32,8 +32,14 @@ public class RecordSoundInstance extends AbstractSoundInstance {
     private final Path file;
     private final boolean loop;
     private final long skipTicks;
+    private final int range;
 
     public RecordSoundInstance(TrackInfo track, Path file, BlockPos pos, boolean loop, long skipTicks) {
+        this(track, file, pos, loop, skipTicks, 64);
+    }
+
+    /** @param range Hoerweite in Bloecken (danach ist es still) */
+    public RecordSoundInstance(TrackInfo track, Path file, BlockPos pos, boolean loop, long skipTicks, int range) {
         super(EngravedRecords.id("track/" + track.id()), SoundSource.RECORDS, SoundInstance.createUnseededRandom());
         this.file = file;
         this.loop = loop;
@@ -41,7 +47,8 @@ public class RecordSoundInstance extends AbstractSoundInstance {
         this.x = pos.getX() + 0.5;
         this.y = pos.getY() + 0.5;
         this.z = pos.getZ() + 0.5;
-        this.volume = 4.0F; // wie Vanilla-Schallplatten: 4 x 16 = 64 Bloecke
+        this.range = Math.max(1, range);
+        this.volume = 1.0F; // Lautstaerke voll, die Hoerweite steckt im Sound (attenuationDistance)
         this.pitch = 1.0F;
         this.looping = false; // Schleife macht der Stream selbst, ohne Luecke
         this.attenuation = Attenuation.LINEAR;
@@ -51,7 +58,7 @@ public class RecordSoundInstance extends AbstractSoundInstance {
     public WeighedSoundEvents resolve(SoundManager manager) {
         // Kein Eintrag in sounds.json: Sound direkt hier anlegen, als Stream.
         this.sound = new Sound(this.location, ConstantFloat.of(1.0F), ConstantFloat.of(1.0F), 1,
-                Sound.Type.FILE, true, false, 16);
+                Sound.Type.FILE, true, false, range);
         return new WeighedSoundEvents(this.location, null);
     }
 
@@ -65,12 +72,21 @@ public class RecordSoundInstance extends AbstractSoundInstance {
         return CompletableFuture.supplyAsync(() -> {
             try {
                 InputStream in = new BufferedInputStream(Files.newInputStream(file));
-                AudioStream stream = loop ? new LoopingAudioStream(JOrbisAudioStream::new, in) : new JOrbisAudioStream(in);
+                boolean ogg = isOgg(file);
+                LoopingAudioStream.AudioStreamProvider provider = ogg ? JOrbisAudioStream::new : Mp3AudioStream::new;
+                AudioStream stream = loop ? new LoopingAudioStream(provider, in) : provider.create(in);
                 long skipFrames = (long) (skipTicks / 20.0 * stream.getFormat().getSampleRate());
                 return new TrackAudioStream(stream, skipFrames);
             } catch (IOException e) {
                 throw new CompletionException(e);
             }
         }, Util.backgroundExecutor());
+    }
+
+    private static boolean isOgg(Path file) throws IOException {
+        try (InputStream in = Files.newInputStream(file)) {
+            byte[] head = in.readNBytes(4);
+            return head.length == 4 && head[0] == 'O' && head[1] == 'g' && head[2] == 'g' && head[3] == 'S';
+        }
     }
 }

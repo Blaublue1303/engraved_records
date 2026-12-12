@@ -1,5 +1,6 @@
 package io.github.blaublue1303.engravedrecords.client;
 
+import io.github.blaublue1303.engravedrecords.audio.AudioSanitizer;
 import io.github.blaublue1303.engravedrecords.network.UploadChunkPayload;
 import io.github.blaublue1303.engravedrecords.network.UploadResponsePayload;
 import io.github.blaublue1303.engravedrecords.network.UploadStartPayload;
@@ -62,8 +63,8 @@ public final class ClientUploader {
                 return;
             }
             byte[] bytes = Files.readAllBytes(file);
-            if (bytes.length < 4 || bytes[0] != 'O' || bytes[1] != 'g' || bytes[2] != 'g' || bytes[3] != 'S') {
-                fail(Component.translatable("engravedrecords.upload.error.not_ogg"));
+            if (!AudioSanitizer.looksSupported(bytes)) {
+                fail(Component.translatable("engravedrecords.upload.error.not_audio"));
                 return;
             }
             data = bytes;
