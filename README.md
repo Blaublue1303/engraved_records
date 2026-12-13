@@ -88,3 +88,7 @@ Veroeffentlichen: Version in `gradle.properties` und `CHANGELOG.md` eintragen, T
 
 MIT, siehe `LICENSE`. Die eingebetteten Decoder JOrbis (OGG, JCraft) und JLayer (MP3, JavaZOOM) stehen unter der LGPL,
 siehe `src/main/java/io/github/blaublue1303/engravedrecords/thirdparty/README.md`.
+
+## CurseForge
+
+Beschreibung, Logo, Screenshots und Upload-Anleitung liegen in `curseforge/`.

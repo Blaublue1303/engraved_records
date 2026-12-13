@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.1.0] - unveroeffentlicht
+## [0.1.0] - 2026-12-13
 
 Erste Version. Erstellt mit KI-Unterstuetzung (Claude von Anthropic).
 

@@ -124,7 +124,7 @@ idea {
 // Automatisch: GitHub Actions bei einem Tag "v*" (siehe .github/workflows/release.yml).
 publishMods {
     file = jar.archiveFile
-    displayName = "${mod_name} ${project.version}"
+    displayName = "${mod_name} ${project.version} (NeoForge ${minecraft_version})"
     version = project.version.toString()
     changelog = providers.provider {
         def text = file('CHANGELOG.md').text
@@ -143,5 +143,7 @@ publishMods {
         javaVersions.add(JavaVersion.VERSION_21)
         clientRequired = true
         serverRequired = true
+        // Mikrofon braucht Simple Voice Chat, der Rest der Mod laeuft ohne
+        optional('simple-voice-chat')
     }
 }
