@@ -41,7 +41,8 @@ import java.util.function.Predicate;
  */
 public final class RecordingManager {
     public static final int SOURCE_RATE = 48_000;
-    public static final int OUTPUT_RATE = 24_000;
+    /** Aufnahmen werden in voller Qualitaet (48 kHz, wie Simple Voice Chat) gespeichert. */
+    public static final int OUTPUT_RATE = 48_000;
     private static final int FRAME = 960; // 20 ms bei 48 kHz
     private static final double MAX_DISTANCE_SQR = 8 * 8;
     private static final int SILENCE_LEVEL = 400;
@@ -226,8 +227,8 @@ public final class RecordingManager {
         if (r.heardPackets == 0 || mono48.length < SOURCE_RATE / 2) {
             return Component.translatable("engravedrecords.mic.error.nothing");
         }
-        short[] mono24 = downsample(mono48);
-        byte[] wav = WavSanitizer.writeMono(mono24, mono24.length, OUTPUT_RATE);
+        short[] mono = normalize(mono48);
+        byte[] wav = WavSanitizer.writeMono(mono, mono.length, OUTPUT_RATE);
         OggVorbisSanitizer.Result result;
         try {
             // Dieselbe Pruefung wie bei jedem Upload
@@ -278,11 +279,19 @@ public final class RecordingManager {
         return Arrays.copyOfRange(s, from, to);
     }
 
-    /** 48 kHz → 24 kHz (Mittelwert aus je zwei Werten, wirkt auch als einfacher Tiefpass). */
-    static short[] downsample(short[] s) {
-        short[] out = new short[s.length / 2];
-        for (int i = 0; i < out.length; i++) {
-            out[i] = (short) ((s[2 * i] + s[2 * i + 1]) / 2);
+    /** Hebt die Aufnahme so weit an, dass die lauteste Stelle knapp unter Vollaussteuerung liegt (hoechstens 8-fach). */
+    static short[] normalize(short[] s) {
+        int peak = 1;
+        for (short v : s) {
+            peak = Math.max(peak, Math.abs((int) v));
+        }
+        double gain = Math.min(8.0, 0.89 * 32767 / peak);
+        if (gain <= 1.0) {
+            return s;
+        }
+        short[] out = new short[s.length];
+        for (int i = 0; i < s.length; i++) {
+            out[i] = (short) Math.max(-32768, Math.min(32767, Math.round(s[i] * gain)));
         }
         return out;
     }

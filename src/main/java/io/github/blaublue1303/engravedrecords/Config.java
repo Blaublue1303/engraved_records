@@ -8,7 +8,7 @@ public final class Config {
 
     public static final ModConfigSpec.IntValue MAX_UPLOAD_KB = BUILDER
             .comment("Maximale Groesse einer hochgeladenen Musikdatei in Kilobyte.")
-            .defineInRange("maxUploadKilobytes", 8192, 64, 65536);
+            .defineInRange("maxUploadKilobytes", 32768, 64, 131072);
 
     public static final ModConfigSpec.IntValue MAX_SECONDS = BUILDER
             .comment("Maximale Laenge eines Liedes in Sekunden.")
@@ -32,7 +32,7 @@ public final class Config {
 
     public static final ModConfigSpec.IntValue MAX_RECORDING_SECONDS = BUILDER
             .comment("Maximale Laenge einer Mikrofon-Aufnahme (Simple Voice Chat) in Sekunden.")
-            .defineInRange("maxRecordingSeconds", 120, 5, 600);
+            .defineInRange("maxRecordingSeconds", 300, 5, 600);
 
     public static final ModConfigSpec.ConfigValue<String> RECORDING_TITLE = BUILDER
             .comment("Titel von Mikrofon-Aufnahmen. %s wird durch den Spielernamen ersetzt.")

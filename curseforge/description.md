@@ -8,12 +8,14 @@
 
 ## Features
 
+- **Looks like vanilla.** Records are flat items like the vanilla music discs, and everything sits right next to the music discs in the creative menu (Tools & Utilities).
 - **Blank Record + Record Engraver.** Put your own **MP3** files (OGG and 16-bit WAV work too) into `.minecraft/engraved_records/`, open the engraver, pick a file, give it a title and press *Engrave*.
 - **Works in the vanilla Jukebox**, including hoppers and comparators.
 - **Music Box** (a gramophone with a brass horn) with three modes: *Redstone, once*, *Redstone, loop* and *Always loop*. Players who join later hear the same spot in the song.
 - **Theme Music Box.** Insert a filled map and **draw areas on it** (up to 16). Inside an area the music is equally loud everywhere, each area has its own volume, and the sound fades out smoothly over 6 blocks at the edge. Perfect for town, base or boss-room themes.
-- **Microphone** (optional, needs [Simple Voice Chat](https://www.curseforge.com/minecraft/mc-mods/simple-voice-chat)). Put a blank record in, right-click and sing, talk or play music over voice chat. Right-click again and the recording is engraved onto the record (up to 2 minutes, configurable).
+- **Microphone** (optional, needs [Simple Voice Chat](https://www.curseforge.com/minecraft/mc-mods/simple-voice-chat)). Put a blank record in, right-click and sing, talk or play music over voice chat. Right-click again and the recording is engraved onto the record (up to 5 minutes, configurable, full 48 kHz quality).
 - **Animated 3D models.** Spinning platters, a tone arm that moves inwards during the song, rising notes, a turning globe on the theme box, a moving cutting head on the engraver and a pulsing recording light on the microphone. No extra library needed.
+- **Even loudness.** Quiet songs are automatically raised (up to 4×) without clipping, so every record plays at a good volume. Files up to 32 MB (a 5-minute song in the best MP3 quality fits easily).
 - **Multiplayer ready.** Songs are stored on the server and sent automatically to every player who has the mod.
 
 ![Music Box animation](https://raw.githubusercontent.com/Blaublue1303/engraved_records/main/curseforge/music-box-animation.gif)

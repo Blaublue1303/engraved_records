@@ -162,7 +162,7 @@ def platter(felt):
         if r > 0.84: return BRASS[1]
         if r < 0.1: return CHROME[3]
         return felt if (int(r * 18) % 3) else dark
-    return circle_tex(16, f)
+    return circle_tex(64, f)
 
 def record(label, shine_angle=None, n=32, blank=False):
     base = (60, 60, 68) if blank else (22, 22, 26)
@@ -291,6 +291,29 @@ def lamp(on, frames=1):
                 put(out, x, y + f * 16, c)
     return out
 
+def item_disc(label, blank=False):
+    """Platte als flaches 16x16-Item, im Stil der Vanilla-Schallplatten (eigene Zeichnung)"""
+    im = img()
+    body = (72, 72, 80) if blank else (28, 28, 32)
+    groove = (90, 90, 100) if blank else (44, 44, 50)
+    rim = (36, 36, 42) if blank else (12, 12, 14)
+    shine = (150, 150, 162) if blank else (96, 96, 108)
+    for y in range(16):
+        for x in range(16):
+            dx, dy = x - 7.5, y - 7.5
+            r = math.hypot(dx, dy)
+            if r > 7.3: continue
+            if r > 6.4: c = rim
+            elif r < 0.8: c = None          # Loch in der Mitte
+            elif label and r < 2.9: c = label if (dx + dy) < 1 else tuple(int(v * 0.78) for v in label)
+            elif not label and r < 2.2: c = groove
+            else: c = groove if 4.2 < r < 5.0 else body
+            # Glanzstreifen oben links und unten rechts
+            if c and 3.2 < r < 6.2 and abs(dx - dy) < 0.8 and c not in (rim,):
+                c = shine
+            if c: put(im, x, y, c)
+    return im
+
 def shine_frames(label, n=16, size=32, blank=False):
     out = img(size, size * n)
     for i in range(n):
@@ -309,9 +332,9 @@ if __name__ == '__main__':
     save(horn_inner(), B, 'horn_inner.png')
     save(platter(hexc('7a1e22')), B, 'platter_red.png')
     save(platter(hexc('1f5a3e')), B, 'platter_green.png')
-    save(record(GOLD), B, 'record_top.png')
+    save(record(GOLD, n=64), B, 'record_top.png')
     save(record_side(), B, 'record_side.png')
-    save(record(None, n=32, blank=True), B, 'record_blank_top.png')
+    save(record(None, n=64, blank=True), B, 'record_blank_top.png')
     save(blank_side(), B, 'record_blank_side.png')
     save(globe(), B, 'globe.png')
     save(iron(), B, 'machine_side.png')
@@ -325,8 +348,5 @@ if __name__ == '__main__':
     save(lamp(False), B, 'lamp_off.png')
     save(lamp(True, 12), B, 'lamp_on.png'); mcmeta(2, B, 'lamp_on.png', interpolate=True)
     I = 'item'
-    save(shine_frames(GOLD), I, 'engraved_record.png'); mcmeta(2, I, 'engraved_record.png')
-    save(record(None, n=32, blank=True, shine_angle=-2.3), I, 'blank_record.png')
-    save(record_side(), I, 'engraved_record_side.png')
-    save(blank_side(), I, 'blank_record_side.png')
-    save(record(GOLD, n=16, shine_angle=-2.3), I, 'engraved_record_label.png')
+    save(item_disc(GOLD), I, 'engraved_record.png')
+    save(item_disc(None, blank=True), I, 'blank_record.png')

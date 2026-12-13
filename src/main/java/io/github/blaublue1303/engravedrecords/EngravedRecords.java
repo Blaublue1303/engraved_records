@@ -8,7 +8,10 @@ import io.github.blaublue1303.engravedrecords.server.UploadManager;
 import io.github.blaublue1303.engravedrecords.storage.TrackStorage;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
@@ -21,6 +24,8 @@ import net.neoforged.neoforge.event.server.ServerStartingEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.slf4j.Logger;
+
+import java.util.List;
 
 /**
  * Einstiegspunkt von Engraved Records.
@@ -63,17 +68,36 @@ public final class EngravedRecords {
         return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
     }
 
+    /** Alle Items direkt hinter die Vanilla-Schallplatten im Tab "Werkzeuge & Hilfsmittel". */
     private static void addToCreativeTabs(BuildCreativeModeTabContentsEvent event) {
-        if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
-            event.accept(ModContent.BLANK_RECORD.get());
-        } else if (event.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) {
-            event.accept(ModContent.RECORD_ENGRAVER_ITEM.get());
-            event.accept(ModContent.MUSIC_BOX_ITEM.get());
-            event.accept(ModContent.THEME_MUSIC_BOX_ITEM.get());
-            event.accept(ModContent.MICROPHONE_ITEM.get());
-        } else if (event.getTabKey() == CreativeModeTabs.REDSTONE_BLOCKS) {
-            event.accept(ModContent.MUSIC_BOX_ITEM.get());
-            event.accept(ModContent.THEME_MUSIC_BOX_ITEM.get());
+        if (event.getTabKey() != CreativeModeTabs.TOOLS_AND_UTILITIES) {
+            return;
+        }
+        List<ItemStack> ours = List.of(
+                new ItemStack(ModContent.BLANK_RECORD.get()),
+                new ItemStack(ModContent.RECORD_ENGRAVER_ITEM.get()),
+                new ItemStack(ModContent.MUSIC_BOX_ITEM.get()),
+                new ItemStack(ModContent.THEME_MUSIC_BOX_ITEM.get()),
+                new ItemStack(ModContent.MICROPHONE_ITEM.get()));
+        ItemStack lastDisc = null;
+        for (ItemStack stack : event.getParentEntries()) {
+            if (stack.has(DataComponents.JUKEBOX_PLAYABLE)) {
+                lastDisc = stack;
+            }
+        }
+        boolean inSearch = lastDisc != null && event.getSearchEntries().contains(lastDisc);
+        for (ItemStack stack : ours) {
+            if (lastDisc == null) {
+                event.accept(stack);
+                continue;
+            }
+            event.insertAfter(lastDisc, stack, inSearch
+                    ? CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS
+                    : CreativeModeTab.TabVisibility.PARENT_TAB_ONLY);
+            if (!inSearch) {
+                event.accept(stack, CreativeModeTab.TabVisibility.SEARCH_TAB_ONLY);
+            }
+            lastDisc = stack;
         }
     }
 

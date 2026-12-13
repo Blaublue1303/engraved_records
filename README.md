@@ -39,7 +39,7 @@ Minecraft-Mod fuer **NeoForge 1.21.1**: Brenne deine eigene Musik auf Schallplat
 - Jetzt ueber [Simple Voice Chat](https://modrinth.com/plugin/simple-voice-chat) sprechen, singen
   oder Musik machen. Die anderen hoeren dich dabei ganz normal.
 - Nochmal rechtsklicken: Die Aufnahme wird geprueft und auf die Platte graviert ("Aufnahme von <Name>").
-  Stille am Anfang und Ende wird abgeschnitten. Hoechstens 2 Minuten (einstellbar).
+  Stille am Anfang und Ende wird abgeschnitten. Hoechstens 5 Minuten (einstellbar), gespeichert in voller Qualitaet (48 kHz) und automatisch auf gute Lautstaerke angehoben.
 - Ohne Simple Voice Chat funktioniert der Rest der Mod ganz normal, nur das Mikrofon sagt dann Bescheid.
 
 ## Modelle und Animationen
@@ -70,7 +70,7 @@ Die beweglichen Teile zeichnet ein BlockEntityRenderer (keine zusaetzliche Bibli
   das Format wird am Inhalt erkannt). Clients pruefen beim Download
   die Pruefsumme und speichern die Lieder in `.minecraft/engravedrecords_cache/`.
 - Einstellungen in `world/serverconfig/engravedrecords-server.toml`:
-  max. Dateigroesse (8 MB), max. Laenge (600 s), Gesamtspeicher (1024 MB),
+  max. Dateigroesse (32 MB), max. Laenge (600 s), Gesamtspeicher (1024 MB),
   Wartezeit zwischen Uploads (10 s), Upload nur fuer Admins (aus), Sendegeschwindigkeit.
 
 ## Bauen

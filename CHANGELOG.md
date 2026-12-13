@@ -17,4 +17,9 @@ Erste Version. Erstellt mit KI-Unterstuetzung (Claude von Anthropic).
 - Alle Bloecke als animierte 3D-Modelle: Musikbox als Grammophon mit Messingtrichter, Themen-Musikbox
   mit drehendem Globus, Plattengraveur als Schneidmaschine mit fahrendem Schneidkopf, Mikrofon-Pult mit
   pulsierender Aufnahmelampe. Plattenteller drehen sich, der Tonarm wandert waehrend des Lieds nach innen,
-  Noten steigen auf. Platten sind als Items echte 3D-Scheiben, gravierte Platten glaenzen animiert.
+  Noten steigen auf. Runde Teile sind 16-eckig und hoeher aufgeloest (glatter).
+- Platten sehen als Items aus wie die Vanilla-Schallplatten; alle Items stehen im Kreativmenue
+  direkt hinter den Vanilla-Schallplatten (Werkzeuge & Hilfsmittel)
+- Lautstaerke wird angeglichen: leise Lieder bis 4-fach lauter, ohne Uebersteuern
+- Mikrofon: bis 5 Minuten, volle Qualitaet (48 kHz), Aufnahme wird automatisch normalisiert
+- Maximale Dateigroesse 32 MB (vorher 8 MB)
