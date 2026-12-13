@@ -386,7 +386,7 @@ public final class SmokeTestClient {
         if (cached != null) {
             try (net.minecraft.client.sounds.AudioStream stream = RecordSoundInstance.openStream(cached, false, 0).join()) {
                 int bytes = stream.read(8192).remaining();
-                check(bytes > 0 && stream.getFormat().getSampleRate() == 24000,
+                check(bytes > 0 && stream.getFormat().getSampleRate() == io.github.blaublue1303.engravedrecords.server.RecordingManager.OUTPUT_RATE,
                         "WAV-Aufnahme laesst sich abspielen (" + bytes + " Bytes, " + stream.getFormat() + ")");
             } catch (Exception e) {
                 check(false, "WAV-Aufnahme laesst sich nicht oeffnen: " + e);
