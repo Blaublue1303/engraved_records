@@ -1,0 +1,271 @@
+{
+ "parent": "minecraft:block/block",
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "particle": "engravedrecords:block/cabinet_side",
+  "wood": "engravedrecords:block/cabinet_wood",
+  "side": "engravedrecords:block/cabinet_side",
+  "front": "engravedrecords:block/cabinet_front",
+  "lid": "engravedrecords:block/cabinet_lid",
+  "trim": "engravedrecords:block/brass_trim",
+  "brass": "engravedrecords:block/brass",
+  "chrome": "engravedrecords:block/chrome",
+  "horn": "engravedrecords:block/horn_inner",
+  "iron": "engravedrecords:block/machine_side",
+  "platter": "engravedrecords:block/platter_red"
+ },
+ "elements": [
+  {
+   "name": "platter",
+   "from": [
+    3.25,
+    8.4,
+    2.25
+   ],
+   "to": [
+    13.75,
+    9,
+    12.75
+   ],
+   "faces": {
+    "up": {
+     "texture": "#platter",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "down": {
+     "texture": "#platter",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "name": "platter_rim",
+   "from": [
+    3.46,
+    8.4,
+    5.4124
+   ],
+   "to": [
+    13.54,
+    9,
+    9.5876
+   ],
+   "faces": {
+    "east": {
+     "texture": "#brass",
+     "uv": [
+      0,
+      0,
+      4.175272708720798,
+      0.5999999999999996
+     ]
+    },
+    "west": {
+     "texture": "#brass",
+     "uv": [
+      0,
+      0,
+      4.175272708720798,
+      0.5999999999999996
+     ]
+    }
+   }
+  },
+  {
+   "name": "platter_rim",
+   "from": [
+    6.4124,
+    8.4,
+    2.46
+   ],
+   "to": [
+    10.5876,
+    9,
+    12.54
+   ],
+   "faces": {
+    "north": {
+     "texture": "#brass",
+     "uv": [
+      0,
+      0,
+      4.175272708720798,
+      0.5999999999999996
+     ]
+    },
+    "south": {
+     "texture": "#brass",
+     "uv": [
+      0,
+      0,
+      4.175272708720798,
+      0.5999999999999996
+     ]
+    }
+   }
+  },
+  {
+   "name": "platter_rim",
+   "from": [
+    3.46,
+    8.4,
+    5.4124
+   ],
+   "to": [
+    13.54,
+    9,
+    9.5876
+   ],
+   "faces": {
+    "east": {
+     "texture": "#brass",
+     "uv": [
+      0,
+      0,
+      4.175272708720798,
+      0.5999999999999996
+     ]
+    },
+    "west": {
+     "texture": "#brass",
+     "uv": [
+      0,
+      0,
+      4.175272708720798,
+      0.5999999999999996
+     ]
+    }
+   },
+   "rotation": {
+    "angle": 45,
+    "axis": "y",
+    "origin": [
+     8.5,
+     8.4,
+     7.5
+    ]
+   }
+  },
+  {
+   "name": "platter_rim",
+   "from": [
+    6.4124,
+    8.4,
+    2.46
+   ],
+   "to": [
+    10.5876,
+    9,
+    12.54
+   ],
+   "faces": {
+    "north": {
+     "texture": "#brass",
+     "uv": [
+      0,
+      0,
+      4.175272708720798,
+      0.5999999999999996
+     ]
+    },
+    "south": {
+     "texture": "#brass",
+     "uv": [
+      0,
+      0,
+      4.175272708720798,
+      0.5999999999999996
+     ]
+    }
+   },
+   "rotation": {
+    "angle": 45,
+    "axis": "y",
+    "origin": [
+     8.5,
+     8.4,
+     7.5
+    ]
+   }
+  },
+  {
+   "name": "spindle",
+   "from": [
+    8.25,
+    9,
+    7.25
+   ],
+   "to": [
+    8.75,
+    10,
+    7.75
+   ],
+   "faces": {
+    "north": {
+     "texture": "#chrome",
+     "uv": [
+      0,
+      0,
+      1,
+      2
+     ]
+    },
+    "south": {
+     "texture": "#chrome",
+     "uv": [
+      0,
+      0,
+      1,
+      2
+     ]
+    },
+    "east": {
+     "texture": "#chrome",
+     "uv": [
+      0,
+      0,
+      1,
+      2
+     ]
+    },
+    "west": {
+     "texture": "#chrome",
+     "uv": [
+      0,
+      0,
+      1,
+      2
+     ]
+    },
+    "up": {
+     "texture": "#chrome",
+     "uv": [
+      0,
+      0,
+      1,
+      2
+     ]
+    },
+    "down": {
+     "texture": "#chrome",
+     "uv": [
+      0,
+      0,
+      1,
+      2
+     ]
+    }
+   }
+  }
+ ]
+}

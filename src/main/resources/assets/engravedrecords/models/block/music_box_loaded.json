@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/cube_bottom_top",
-  "textures": {
-    "top": "engravedrecords:block/music_box_top_loaded",
-    "side": "engravedrecords:block/music_box_side",
-    "bottom": "minecraft:block/oak_planks"
-  }
-}

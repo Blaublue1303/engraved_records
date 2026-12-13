@@ -81,4 +81,10 @@ public class ThemeMusicBoxBlockEntity extends MusicBoxBlockEntity {
         }
         zones = list;
     }
+
+    /** Noten steigen hier ueber dem Plattenteller auf statt aus einem Trichter. */
+    @Override
+    protected net.minecraft.world.phys.Vec3 noteOrigin() {
+        return new net.minecraft.world.phys.Vec3(8.5 + (Math.random() - 0.5) * 6, 12, 7.5 + (Math.random() - 0.5) * 6);
+    }
 }

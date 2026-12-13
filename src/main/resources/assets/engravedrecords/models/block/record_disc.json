@@ -1,0 +1,194 @@
+{
+ "parent": "minecraft:block/block",
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "particle": "engravedrecords:block/record_side",
+  "record": "engravedrecords:block/record_top",
+  "record_side": "engravedrecords:block/record_side"
+ },
+ "elements": [
+  {
+   "name": "record",
+   "from": [
+    3,
+    0,
+    3
+   ],
+   "to": [
+    13,
+    0.5,
+    13
+   ],
+   "faces": {
+    "up": {
+     "texture": "#record",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "down": {
+     "texture": "#record",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "name": "record_rim",
+   "from": [
+    3.2,
+    0,
+    6.0118
+   ],
+   "to": [
+    12.8,
+    0.5,
+    9.9882
+   ],
+   "faces": {
+    "east": {
+     "texture": "#record_side",
+     "uv": [
+      0,
+      0,
+      3.9764501987817122,
+      0.5
+     ]
+    },
+    "west": {
+     "texture": "#record_side",
+     "uv": [
+      0,
+      0,
+      3.9764501987817122,
+      0.5
+     ]
+    }
+   }
+  },
+  {
+   "name": "record_rim",
+   "from": [
+    6.0118,
+    0,
+    3.2
+   ],
+   "to": [
+    9.9882,
+    0.5,
+    12.8
+   ],
+   "faces": {
+    "north": {
+     "texture": "#record_side",
+     "uv": [
+      0,
+      0,
+      3.9764501987817122,
+      0.5
+     ]
+    },
+    "south": {
+     "texture": "#record_side",
+     "uv": [
+      0,
+      0,
+      3.9764501987817122,
+      0.5
+     ]
+    }
+   }
+  },
+  {
+   "name": "record_rim",
+   "from": [
+    3.2,
+    0,
+    6.0118
+   ],
+   "to": [
+    12.8,
+    0.5,
+    9.9882
+   ],
+   "faces": {
+    "east": {
+     "texture": "#record_side",
+     "uv": [
+      0,
+      0,
+      3.9764501987817122,
+      0.5
+     ]
+    },
+    "west": {
+     "texture": "#record_side",
+     "uv": [
+      0,
+      0,
+      3.9764501987817122,
+      0.5
+     ]
+    }
+   },
+   "rotation": {
+    "angle": 45,
+    "axis": "y",
+    "origin": [
+     8,
+     0,
+     8
+    ]
+   }
+  },
+  {
+   "name": "record_rim",
+   "from": [
+    6.0118,
+    0,
+    3.2
+   ],
+   "to": [
+    9.9882,
+    0.5,
+    12.8
+   ],
+   "faces": {
+    "north": {
+     "texture": "#record_side",
+     "uv": [
+      0,
+      0,
+      3.9764501987817122,
+      0.5
+     ]
+    },
+    "south": {
+     "texture": "#record_side",
+     "uv": [
+      0,
+      0,
+      3.9764501987817122,
+      0.5
+     ]
+    }
+   },
+   "rotation": {
+    "angle": 45,
+    "axis": "y",
+    "origin": [
+     8,
+     0,
+     8
+    ]
+   }
+  }
+ ]
+}

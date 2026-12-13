@@ -5,7 +5,10 @@ import io.github.blaublue1303.engravedrecords.client.ClientHooks;
 import io.github.blaublue1303.engravedrecords.item.TrackInfo;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -137,7 +140,65 @@ public class MusicBoxBlockEntity extends SyncedBlockEntity {
     }
 
     public static void clientTick(Level level, BlockPos pos, BlockState state, MusicBoxBlockEntity be) {
+        be.animate(level, pos, state);
         ClientHooks.tickMusicBox(be);
+    }
+
+    // ------------------------------------------------------------------ Animation (nur Client)
+    /** Tonarm in Ruhestellung (Grad); beim Abspielen wandert er von {@link #ARM_START} nach {@link #ARM_END}. */
+    public static final float ARM_REST = -6F, ARM_START = 15F, ARM_END = 23F;
+    /** Drehwinkel des Plattentellers in Grad (waechst immer weiter, wird bei 360 zurueckgesetzt). */
+    public float spin, prevSpin;
+    private float spinSpeed;
+    public float arm = ARM_REST, prevArm = ARM_REST;
+
+    private void animate(Level level, BlockPos pos, BlockState state) {
+        prevSpin = spin;
+        prevArm = arm;
+        // etwa 33 Umdrehungen pro Minute; beim Starten/Stoppen sanft anlaufen und auslaufen
+        spinSpeed += ((playing ? 10F : 0F) - spinSpeed) * 0.07F;
+        if (!playing && spinSpeed < 0.02F) {
+            spinSpeed = 0F;
+        }
+        spin += spinSpeed;
+        if (spin >= 360F) {
+            spin -= 360F;
+            prevSpin -= 360F;
+        }
+        float target = ARM_REST;
+        if (playing) {
+            TrackInfo track = getTrack();
+            float progress = track == null || track.durationTicks() <= 0 ? 0F
+                    : (float) ((level.getGameTime() - startTime) % Math.max(1, track.durationTicks())) / track.durationTicks();
+            target = Mth.lerp(Mth.clamp(progress, 0F, 1F), ARM_START, ARM_END);
+        }
+        arm += (target - arm) * 0.12F;
+        if (playing && level.random.nextInt(12) == 0) {
+            Vec3 local = noteOrigin();
+            Vec3 p = rotateLocal(local, state);
+            level.addParticle(ParticleTypes.NOTE, pos.getX() + p.x, pos.getY() + p.y, pos.getZ() + p.z,
+                    level.random.nextInt(25) / 24.0, 0.0, 0.0);
+        }
+    }
+
+    /** Wo die Noten aufsteigen (Pixel im Modell, Blickrichtung Norden): an der Trichteroeffnung. */
+    protected Vec3 noteOrigin() {
+        return new Vec3(4 + (Math.random() - 0.5) * 4, 22, 8 + (Math.random() - 0.5) * 3);
+    }
+
+    /** Rechnet Modell-Pixel (Front nach Norden) in Blockkoordinaten um, passend zur Blickrichtung des Blocks. */
+    protected static Vec3 rotateLocal(Vec3 px, BlockState state) {
+        double dx = px.x / 16 - 0.5, dz = px.z / 16 - 0.5;
+        net.minecraft.core.Direction facing = state.hasProperty(MusicBoxBlock.FACING)
+                ? state.getValue(MusicBoxBlock.FACING) : net.minecraft.core.Direction.NORTH;
+        double rx, rz;
+        switch (facing) {
+            case EAST -> { rx = -dz; rz = dx; }
+            case SOUTH -> { rx = -dx; rz = -dz; }
+            case WEST -> { rx = dz; rz = -dx; }
+            default -> { rx = dx; rz = dz; }
+        }
+        return new Vec3(rx + 0.5, px.y / 16, rz + 0.5);
     }
 
     @Override
