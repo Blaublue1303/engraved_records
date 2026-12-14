@@ -131,7 +131,8 @@ publishMods {
         def m = text =~ /(?s)## \[?${java.util.regex.Pattern.quote(project.version.toString())}\]?[^\n]*\n(.*?)(?=\n## |\z)/
         m.find() ? m.group(1).trim() : "Siehe CHANGELOG.md"
     }
-    type = project.version.toString().startsWith('0.') ? BETA : STABLE
+    // Als "Release" veroeffentlichen (Daniels Wunsch), mit -Pcurseforge_release_type=beta umschaltbar.
+    type = providers.gradleProperty('curseforge_release_type').getOrElse('release') == 'beta' ? BETA : STABLE
     modLoaders.add('neoforge')
     dryRun = providers.environmentVariable('CURSEFORGE_TOKEN').getOrNull() == null ||
             (providers.gradleProperty('curseforge_project_id').getOrElse('0') in ['', '0'])
