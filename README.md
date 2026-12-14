@@ -81,7 +81,7 @@ Die beweglichen Teile zeichnet ein BlockEntityRenderer (keine zusaetzliche Bibli
 Das Jar liegt danach in `build/libs/`. GitHub Actions baut bei jedem Push automatisch
 (`.github/workflows/build.yml`) und fuehrt die Tests aus.
 
-Veroeffentlichen: Version in `gradle.properties` und `CHANGELOG.md` eintragen, Tag `v0.1.0` pushen
+Veroeffentlichen: Version in `gradle.properties` und `CHANGELOG.md` eintragen, Tag `v<Version>` pushen (z. B. `v0.2.0`)
 → `.github/workflows/release.yml` (braucht Secret `CURSEFORGE_TOKEN` und `curseforge_project_id`).
 
 ## Lizenz

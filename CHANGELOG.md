@@ -1,6 +1,8 @@
 # Changelog
 
-## [Unreleased]
+## [0.2.0]
+
+Made with the help of AI (Claude by Anthropic).
 
 - Works with every NeoForge version for Minecraft 1.21.1 (before: 21.1.219 or newer). CI also builds and tests against the oldest one.
 - English mod description in the mod list and English config comments (German kept alongside).
