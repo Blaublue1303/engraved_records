@@ -27,8 +27,9 @@ def disc_y(name, cx, cz, y0, y1, r, top, side, bottom=None):
     """Runde Scheibe (liegend): Deckflaeche mit runder Textur, Rand als Achteck"""
     els = [box(name, (cx - r, y0, cz - r), (cx + r, y1, cz + r), {'up': top, 'down': bottom or top},
                uv={'up': FULL, 'down': FULL}, faces=('up', 'down'))]
-    a = r * 0.96; s = a * math.tan(math.radians(22.5))
-    for ang in (0, 45):
+    # Rand als 16-Eck (Minecraft erlaubt nur Drehungen in 22,5-Grad-Schritten)
+    a = r * 0.98; s = a * math.tan(math.radians(11.25))
+    for ang in (0, 22.5, 45, -22.5):
         rot = {"angle": ang, "axis": "y", "origin": [cx, y0, cz]} if ang else None
         els.append(box(name + "_rim", (cx - a, y0, cz - s), (cx + a, y1, cz + s), side,
                        uv=[0, 0, 2 * s, y1 - y0], faces=('east', 'west'), rot=rot))
@@ -98,11 +99,9 @@ def horn():
         out_uv = [0, 0, 2 * h, L]
         # vier Platten: West, Ost, Nord, Sued
         els.append(box("horn_w", (ox - h - th, y0, oz - h - th), (ox - h, y1, oz + h + th),
-                       {'west': tex_o, 'east': tex_i, 'up': tex_o, 'down': tex_o}, uv=out_uv, rot=rot,
-                       faces=('west', 'east', 'up', 'down')))
+                       {'west': tex_o, 'east': tex_i, 'up': tex_o, 'down': tex_o, 'north': tex_o, 'south': tex_o}, uv=out_uv, rot=rot))
         els.append(box("horn_e", (ox + h, y0, oz - h - th), (ox + h + th, y1, oz + h + th),
-                       {'east': tex_o, 'west': tex_i, 'up': tex_o, 'down': tex_o}, uv=out_uv, rot=rot,
-                       faces=('west', 'east', 'up', 'down')))
+                       {'east': tex_o, 'west': tex_i, 'up': tex_o, 'down': tex_o, 'north': tex_o, 'south': tex_o}, uv=out_uv, rot=rot))
         els.append(box("horn_n", (ox - h, y0, oz - h - th), (ox + h, y1, oz - h),
                        {'north': tex_o, 'south': tex_i, 'up': tex_o, 'down': tex_o}, uv=out_uv, rot=rot,
                        faces=('north', 'south', 'up', 'down')))
@@ -315,14 +314,9 @@ def all_models():
     i["microphone"] = model(mic_static(False) + mic_platter(), MIC_TEX, BLOCK_DISPLAY_TALL)
     # Platten
     I = lambda n: "engravedrecords:item/" + n
-    i["blank_record"] = model(record_item('#face', '#side', '#face'),
-                              {"particle": I("blank_record"), "face": I("blank_record"), "side": I("blank_record_side")},
-                              RECORD_DISPLAY, parent=None)
-    i["engraved_record"] = model(record_item('#face', '#side', '#face'),
-                                 {"particle": I("engraved_record_label"), "face": I("engraved_record"), "side": I("engraved_record_side")},
-                                 RECORD_DISPLAY, parent=None)
-    for m in (i["blank_record"], i["engraved_record"]):
-        del m["parent"]; m["gui_light"] = "front"
+    # Platten als flache Items wie die Vanilla-Schallplatten (liegen in der Hand wie diese)
+    i["blank_record"] = {"parent": "minecraft:item/generated", "textures": {"layer0": I("blank_record")}}
+    i["engraved_record"] = {"parent": "minecraft:item/generated", "textures": {"layer0": I("engraved_record")}}
     return b, i
 
 if __name__ == '__main__':
