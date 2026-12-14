@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "ingredients": [
+    { "item": "engravedrecords:music_box" },
+    { "item": "minecraft:map" }
+  ],
+  "result": { "id": "engravedrecords:theme_music_box", "count": 1 }
+}

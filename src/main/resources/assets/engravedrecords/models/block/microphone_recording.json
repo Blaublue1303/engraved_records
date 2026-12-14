@@ -1,0 +1,10 @@
+{
+  "parent": "minecraft:block/orientable_with_bottom",
+  "textures": {
+    "top": "engravedrecords:block/microphone_top_loaded",
+    "front": "engravedrecords:block/microphone_front_recording",
+    "side": "engravedrecords:block/microphone_side",
+    "bottom": "minecraft:block/smooth_stone",
+    "particle": "engravedrecords:block/microphone_side"
+  }
+}

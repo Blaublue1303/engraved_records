@@ -1,0 +1,17 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "io.github.blaublue1303.engravedrecords.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "JukeboxBlockEntityMixin",
+    "JukeboxSongPlayerMixin"
+  ],
+  "client": [
+    "client.LevelRendererAccessor",
+    "client.LevelRendererMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

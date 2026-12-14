@@ -1,0 +1,147 @@
+plugins {
+    id 'java-library'
+    id 'idea'
+    id 'net.neoforged.moddev' version '2.0.141'
+    id 'me.modmuss50.mod-publish-plugin' version '0.8.4'
+}
+
+version = mod_version
+group = mod_group_id
+
+base {
+    archivesName = "engraved-records-neoforge-${minecraft_version}"
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+repositories {
+    mavenLocal()
+    mavenCentral()
+    maven {
+        // Simple Voice Chat API (nur zum Kompilieren, optional zur Laufzeit)
+        url = 'https://maven.maxhenkel.de/repository/public'
+        content { includeGroup 'de.maxhenkel.voicechat' }
+    }
+}
+
+neoForge {
+    version = project.neo_version
+
+    parchment {
+        mappingsVersion = project.parchment_mappings_version
+        minecraftVersion = project.parchment_minecraft_version
+    }
+
+    runs {
+        client {
+            client()
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+        server {
+            server()
+            programArgument '--nogui'
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+        gameTestServer {
+            type = 'gameTestServer'
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+        // Ende-zu-Ende-Test im echten Client (siehe client/SmokeTestClient), laeuft im CI
+        clientSmoke {
+            client()
+            gameDirectory = project.file('run-smoke')
+            systemProperty 'engravedrecords.smoketest', 'true'
+            programArguments.addAll('--width', '1280', '--height', '720')
+        }
+        configureEach {
+            systemProperty 'forge.logging.markers', 'REGISTRIES'
+            logLevel = org.slf4j.event.Level.INFO
+        }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet(sourceSets.main)
+        }
+    }
+}
+
+dependencies {
+    // Keine weiteren Mods noetig. Der Ogg-Vorbis-Decoder (JOrbis, LGPL) liegt als Quellcode
+    // unter thirdparty/ im eigenen Paket, damit er auch auf reinen Servern vorhanden ist.
+    // Optional: Simple Voice Chat fuer das Mikrofon. Nur die API, die Mod selbst bringt der Spieler mit.
+    compileOnly "de.maxhenkel.voicechat:voicechat-api:${voicechat_api_version}"
+
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+test {
+    useJUnitPlatform()
+}
+
+var generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
+    var replaceProperties = [
+            minecraft_version      : minecraft_version,
+            minecraft_version_range: minecraft_version_range,
+            neo_version            : neo_version,
+            neo_version_range      : neo_version_range,
+            loader_version_range   : loader_version_range,
+            mod_id                 : mod_id,
+            mod_name               : mod_name,
+            mod_license            : mod_license,
+            mod_version            : mod_version,
+            mod_authors            : mod_authors,
+            mod_description        : mod_description
+    ]
+    inputs.properties replaceProperties
+    expand replaceProperties
+    from 'src/main/templates'
+    into 'build/generated/sources/modMetadata'
+}
+sourceSets.main.resources.srcDir generateModMetadata
+neoForge.ideSyncTask generateModMetadata
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    // Der eingebettete JOrbis-Code ist alt und erzeugt viele Warnungen
+    options.compilerArgs << '-Xlint:-removal' << '-Xlint:-deprecation'
+}
+
+jar {
+    from('LICENSE') { rename { "LICENSE_${mod_id}" } }
+}
+
+idea {
+    module {
+        downloadSources = true
+        downloadJavadoc = true
+    }
+}
+
+// ------------------------------------------------------------------ Veroeffentlichen
+// Lokal: ./gradlew publishMods (ohne CURSEFORGE_TOKEN laeuft nur ein Probelauf).
+// Automatisch: GitHub Actions bei einem Tag "v*" (siehe .github/workflows/release.yml).
+publishMods {
+    file = jar.archiveFile
+    displayName = "${mod_name} ${project.version}"
+    version = project.version.toString()
+    changelog = providers.provider {
+        def text = file('CHANGELOG.md').text
+        def m = text =~ /(?s)## \[?${java.util.regex.Pattern.quote(project.version.toString())}\]?[^\n]*\n(.*?)(?=\n## |\z)/
+        m.find() ? m.group(1).trim() : "Siehe CHANGELOG.md"
+    }
+    type = project.version.toString().startsWith('0.') ? BETA : STABLE
+    modLoaders.add('neoforge')
+    dryRun = providers.environmentVariable('CURSEFORGE_TOKEN').getOrNull() == null ||
+            (providers.gradleProperty('curseforge_project_id').getOrElse('0') in ['', '0'])
+
+    curseforge {
+        projectId = providers.gradleProperty('curseforge_project_id')
+        accessToken = providers.environmentVariable('CURSEFORGE_TOKEN')
+        minecraftVersions.add(minecraft_version)
+        javaVersions.add(JavaVersion.VERSION_21)
+        clientRequired = true
+        serverRequired = true
+    }
+}

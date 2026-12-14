@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": ["PRP", "PJP", "PNP"],
+  "key": {
+    "P": { "tag": "minecraft:planks" },
+    "R": { "tag": "c:dusts/redstone" },
+    "J": { "item": "minecraft:jukebox" },
+    "N": { "item": "minecraft:note_block" }
+  },
+  "result": { "id": "engravedrecords:music_box", "count": 1 }
+}

@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "facing=north,has_record=false,recording=false": {
+      "model": "engravedrecords:block/microphone"
+    },
+    "facing=north,has_record=false,recording=true": {
+      "model": "engravedrecords:block/microphone_recording"
+    },
+    "facing=north,has_record=true,recording=false": {
+      "model": "engravedrecords:block/microphone_loaded"
+    },
+    "facing=north,has_record=true,recording=true": {
+      "model": "engravedrecords:block/microphone_recording"
+    },
+    "facing=east,has_record=false,recording=false": {
+      "model": "engravedrecords:block/microphone",
+      "y": 90
+    },
+    "facing=east,has_record=false,recording=true": {
+      "model": "engravedrecords:block/microphone_recording",
+      "y": 90
+    },
+    "facing=east,has_record=true,recording=false": {
+      "model": "engravedrecords:block/microphone_loaded",
+      "y": 90
+    },
+    "facing=east,has_record=true,recording=true": {
+      "model": "engravedrecords:block/microphone_recording",
+      "y": 90
+    },
+    "facing=south,has_record=false,recording=false": {
+      "model": "engravedrecords:block/microphone",
+      "y": 180
+    },
+    "facing=south,has_record=false,recording=true": {
+      "model": "engravedrecords:block/microphone_recording",
+      "y": 180
+    },
+    "facing=south,has_record=true,recording=false": {
+      "model": "engravedrecords:block/microphone_loaded",
+      "y": 180
+    },
+    "facing=south,has_record=true,recording=true": {
+      "model": "engravedrecords:block/microphone_recording",
+      "y": 180
+    },
+    "facing=west,has_record=false,recording=false": {
+      "model": "engravedrecords:block/microphone",
+      "y": 270
+    },
+    "facing=west,has_record=false,recording=true": {
+      "model": "engravedrecords:block/microphone_recording",
+      "y": 270
+    },
+    "facing=west,has_record=true,recording=false": {
+      "model": "engravedrecords:block/microphone_loaded",
+      "y": 270
+    },
+    "facing=west,has_record=true,recording=true": {
+      "model": "engravedrecords:block/microphone_recording",
+      "y": 270
+    }
+  }
+}
