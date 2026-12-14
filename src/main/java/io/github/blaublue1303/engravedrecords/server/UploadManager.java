@@ -101,6 +101,14 @@ public final class UploadManager {
             fail(player, Component.translatable("engravedrecords.upload.error.storage_full"));
             return;
         }
+        if (overPlayerLimit(player, msg.size())) {
+            fail(player, Component.translatable("engravedrecords.upload.error.player_storage_full", Config.MAX_STORAGE_MB_PER_PLAYER.get()));
+            return;
+        }
+        if (SESSIONS.size() >= Config.MAX_CONCURRENT_UPLOADS.get()) {
+            fail(player, Component.translatable("engravedrecords.upload.error.server_busy"));
+            return;
+        }
         String title = TrackInfo.sanitizeTitle(msg.title());
         if (title.isEmpty()) {
             title = Component.translatable("engravedrecords.untitled").getString();
@@ -194,7 +202,7 @@ public final class UploadManager {
         }
         String id;
         try {
-            id = TrackStorage.store(result.data());
+            id = TrackStorage.store(result.data(), player.getUUID(), player.getGameProfile().getName(), s.title);
         } catch (IOException e) {
             EngravedRecords.LOGGER.error("Konnte Lied nicht speichern", e);
             fail(player, Component.translatable("engravedrecords.upload.error.save"));
@@ -207,6 +215,12 @@ public final class UploadManager {
                 s.title, id, result.data().length);
         PacketDistributor.sendToPlayer(player, UploadResponsePayload.done(
                 Component.translatable("engravedrecords.upload.done", s.title, track.formattedDuration())));
+    }
+
+    /** Wuerde das Lied das Speicherlimit dieses Spielers ueberschreiten? Admins (Level 2) haben keins. */
+    public static boolean overPlayerLimit(ServerPlayer player, long size) {
+        long perPlayer = Config.MAX_STORAGE_MB_PER_PLAYER.get() * 1024L * 1024L;
+        return perPlayer > 0 && !player.hasPermissions(2) && TrackStorage.usedBytesBy(player.getUUID()) + size > perPlayer;
     }
 
     private static void fail(ServerPlayer player, Component message) {

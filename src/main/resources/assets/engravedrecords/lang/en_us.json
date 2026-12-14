@@ -8,8 +8,8 @@
   "jukebox_song.engravedrecords.engraved": "Custom recording",
   "engravedrecords.untitled": "Untitled",
   "engravedrecords.engraver.insert_blank": "Put a blank record in first",
-  "engravedrecords.screen.hint": "Put MP3 files into the folder and pick one",
-  "engravedrecords.screen.no_files": "No MP3 files found in the folder",
+  "engravedrecords.screen.hint": "Put MP3, OGG or WAV files into the folder and pick one",
+  "engravedrecords.screen.no_files": "No MP3, OGG or WAV files found in the folder",
   "engravedrecords.screen.title": "Record title",
   "engravedrecords.screen.engrave": "Engrave",
   "engravedrecords.screen.open_folder": "Open folder",
@@ -62,5 +62,15 @@
   "engravedrecords.mic.error.not_connected": "You are not connected to voice chat. Check Simple Voice Chat (key V) and try again.",
   "engravedrecords.mic.error.elsewhere": "You are already recording at another microphone.",
   "engravedrecords.mic.error.nothing": "Nothing was recorded. Is your microphone on in voice chat (hold push-to-talk)?",
-  "engravedrecords.upload.error.wav_format": "Only uncompressed 16-bit WAV files are supported."
+  "engravedrecords.upload.error.wav_format": "Only uncompressed 16-bit WAV files are supported.",
+  "engravedrecords.upload.error.player_storage_full": "Your songs already use your storage limit of %s MB on this server.",
+  "engravedrecords.upload.error.server_busy": "Other players are uploading right now. Try again in a moment.",
+  "engravedrecords.command.summary": "%s songs stored, %s of %s used",
+  "engravedrecords.command.entry": "  \"%s\" by %s, %s",
+  "engravedrecords.command.click_delete": "Click to delete this song\n%s",
+  "engravedrecords.command.page": "Page %s of %s (/engravedrecords tracks <page>)",
+  "engravedrecords.command.id_too_short": "Give at least the first %s characters of the song ID.",
+  "engravedrecords.command.not_found": "No song with ID %s.",
+  "engravedrecords.command.ambiguous": "Several songs start with %s, give more characters.",
+  "engravedrecords.command.deleted": "Deleted \"%s\" (%s). Records with this song are silent now."
 }

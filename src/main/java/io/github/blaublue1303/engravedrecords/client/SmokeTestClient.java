@@ -182,10 +182,12 @@ public final class SmokeTestClient {
                         java.util.UUID id = mc.player.getUUID();
                         server.execute(() -> setupThemeBox(server.overworld(), server.getPlayerList().getPlayer(id)));
                     }
-                    if (ticks == 160) {
+                    // Das Menue kommt vom Server; auf langsamen CI-Rechnern dauert das unterschiedlich lange
+                    if (ticks >= 160 && themeShotAt < 0 && (mc.screen instanceof ThemeBoxScreen || ticks >= 460)) {
                         screenshot(mc, "engravedrecords-theme-box.png");
+                        themeShotAt = ticks;
                     }
-                    if (ticks == 170) {
+                    if (themeShotAt >= 0 && ticks == themeShotAt + 10) {
                         verifyThemeBox(mc);
                         mc.setScreen(null);
                         IntegratedServer server = mc.getSingleplayerServer();
@@ -272,6 +274,9 @@ public final class SmokeTestClient {
         // Fuer den Screenshot: Platte in die Hand
         level.players().forEach(p -> p.getInventory().setItem(p.getInventory().selected, record.copy()));
     }
+
+    /** Tick, an dem das Bild der Themen-Musikbox gemacht wurde (-1 = noch nicht). */
+    private static int themeShotAt = -1;
 
     private static void setupThemeBox(ServerLevel level, net.minecraft.server.level.ServerPlayer player) {
         level.setBlockAndUpdate(themePos, ModContent.THEME_MUSIC_BOX.get().defaultBlockState());

@@ -1,10 +1,12 @@
 package io.github.blaublue1303.engravedrecords.client;
 
+import io.github.blaublue1303.engravedrecords.ClientConfig;
 import io.github.blaublue1303.engravedrecords.EngravedRecords;
 import io.github.blaublue1303.engravedrecords.item.TrackInfo;
 import io.github.blaublue1303.engravedrecords.network.RequestTrackPayload;
 import io.github.blaublue1303.engravedrecords.network.TrackChunkPayload;
 import io.github.blaublue1303.engravedrecords.storage.TrackStorage;
+import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
@@ -14,6 +16,11 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.nio.file.attribute.FileTime;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.stream.Stream;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -30,6 +37,8 @@ public final class ClientTracks {
     private static final Map<String, Download> DOWNLOADS = new HashMap<>();
     /** Lieder, die der Server nicht hat. Nicht erneut anfragen bis zum naechsten Einloggen. */
     private static final Set<String> MISSING = new HashSet<>();
+    /** Lieder, deren Datei in dieser Sitzung schon als "zuletzt benutzt" markiert wurde. */
+    private static final Set<String> TOUCHED = new HashSet<>();
 
     private static final class Download {
         byte[][] chunks;
@@ -50,7 +59,18 @@ public final class ClientTracks {
             return null;
         }
         Path p = cacheDir().resolve(id + ".ogg");
-        return Files.isRegularFile(p) ? p : null;
+        if (!Files.isRegularFile(p)) {
+            return null;
+        }
+        if (TOUCHED.add(id)) {
+            // Zeitstempel = zuletzt benutzt; danach raeumt trimCache() auf
+            try {
+                Files.setLastModifiedTime(p, FileTime.fromMillis(System.currentTimeMillis()));
+            } catch (IOException ignored) {
+                // nicht schlimm
+            }
+        }
+        return p;
     }
 
     public static boolean isAvailable(String id) {
@@ -120,13 +140,58 @@ public final class ClientTracks {
             Path tmp = cacheDir().resolve(id + ".tmp");
             Files.write(tmp, data);
             Files.move(tmp, cacheDir().resolve(id + ".ogg"), StandardCopyOption.REPLACE_EXISTING);
+            TOUCHED.add(id);
         } catch (IOException e) {
             EngravedRecords.LOGGER.warn("Konnte Lied {} nicht im Cache speichern", id, e);
+        }
+        long limit = ClientConfig.maxCacheBytes();
+        Path dir = cacheDir();
+        Util.ioPool().execute(() -> trimCache(dir, limit, id));
+    }
+
+    /**
+     * Loescht die am laengsten nicht benutzten Lieder, bis der Cache unter {@code limit} Bytes liegt
+     * ({@code 0} = kein Limit). Das Lied {@code keep} bleibt immer.
+     */
+    static void trimCache(Path dir, long limit, String keep) {
+        if (limit <= 0 || !Files.isDirectory(dir)) {
+            return;
+        }
+        record Cached(Path path, long size, long used) {
+        }
+        List<Cached> files = new ArrayList<>();
+        try (Stream<Path> list = Files.list(dir)) {
+            list.filter(p -> p.getFileName().toString().endsWith(".ogg")).forEach(p -> {
+                try {
+                    files.add(new Cached(p, Files.size(p), Files.getLastModifiedTime(p).toMillis()));
+                } catch (IOException ignored) {
+                    // Datei ist gerade weg
+                }
+            });
+        } catch (IOException e) {
+            return;
+        }
+        long total = files.stream().mapToLong(Cached::size).sum();
+        files.sort(Comparator.comparingLong(Cached::used));
+        for (Cached c : files) {
+            if (total <= limit) {
+                break;
+            }
+            if (c.path().getFileName().toString().equals(keep + ".ogg")) {
+                continue;
+            }
+            try {
+                Files.deleteIfExists(c.path());
+                total -= c.size();
+            } catch (IOException ignored) {
+                // wird vielleicht gerade abgespielt, beim naechsten Mal
+            }
         }
     }
 
     public static void reset() {
         DOWNLOADS.clear();
         MISSING.clear();
+        TOUCHED.clear();
     }
 }

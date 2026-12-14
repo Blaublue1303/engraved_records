@@ -1,10 +1,27 @@
 # Changelog
 
-## [Unreleased]
+## [0.2.0]
+
+Made with the help of AI (Claude by Anthropic).
 
 - Works with every NeoForge version for Minecraft 1.21.1 (before: 21.1.219 or newer). CI also builds and tests against the oldest one.
 - English mod description in the mod list and English config comments (German kept alongside).
 - CurseForge uploads are published as "Release".
+
+**Server performance**
+- Songs are read from disk in a background thread before they are sent, not on the server's main thread (no more lag spikes with big files).
+- Less bandwidth by default: 2 pieces of 30 KB per tick and player (about 1.2 MB/s, before 4.8 MB/s) and a new total limit for all players together, `sendChunksPerTickTotal` (default 8). Players take turns.
+- At most `maxConcurrentUploads` (default 2) uploads at the same time, because each upload reserves its full size in memory.
+
+**Storage**
+- New admin commands: `/engravedrecords tracks` lists all stored songs with title, uploader and size; `/engravedrecords delete <id>` deletes one (click an entry in the list).
+- Optional storage limit per player, `maxStorageMegabytesPerPlayer` (default 0 = off, operators are exempt).
+- The client cache `.minecraft/engravedrecords_cache` is limited to 512 MB by default (client config `maxCacheMegabytes`). The songs not played for the longest time are deleted first and downloaded again when needed.
+
+**Compatibility and small things**
+- Engraved records are in the item tag `c:music_discs`, so other mods (shelves, sorters, disc holders) treat them as music discs.
+- The engraver hint mentions all supported formats (MP3, OGG, WAV).
+- Microphone recordings are titled in the language of the recording player ("Recording by …" / "Aufnahme von …") instead of always German. The config value `recordingTitle` still overrides it.
 
 ## [0.1.0] - 2026-12-13
 

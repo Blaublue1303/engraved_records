@@ -53,6 +53,7 @@ public final class EngravedRecords {
         modEventBus.addListener(ModNetwork::register);
         modEventBus.addListener(EngravedRecords::addToCreativeTabs);
         container.registerConfig(ModConfig.Type.SERVER, Config.SPEC);
+        container.registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC);
 
         if (FMLEnvironment.dist.isClient() && Boolean.getBoolean("engravedrecords.smoketest")) {
             io.github.blaublue1303.engravedrecords.client.SmokeTestClient.register();
@@ -62,6 +63,7 @@ public final class EngravedRecords {
         NeoForge.EVENT_BUS.addListener(EngravedRecords::onServerStopped);
         NeoForge.EVENT_BUS.addListener(EngravedRecords::onServerTick);
         NeoForge.EVENT_BUS.addListener(EngravedRecords::onLogout);
+        NeoForge.EVENT_BUS.addListener(io.github.blaublue1303.engravedrecords.server.TrackCommands::onRegisterCommands);
     }
 
     public static ResourceLocation id(String path) {
