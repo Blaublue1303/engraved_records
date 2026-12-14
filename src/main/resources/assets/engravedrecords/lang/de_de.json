@@ -8,8 +8,8 @@
   "jukebox_song.engravedrecords.engraved": "Eigene Aufnahme",
   "engravedrecords.untitled": "Ohne Titel",
   "engravedrecords.engraver.insert_blank": "Lege zuerst eine leere Schallplatte hinein",
-  "engravedrecords.screen.hint": "Lege MP3-Dateien in den Ordner und wähle eine aus",
-  "engravedrecords.screen.no_files": "Keine MP3-Dateien im Ordner gefunden",
+  "engravedrecords.screen.hint": "Lege MP3-, OGG- oder WAV-Dateien in den Ordner und wähle eine aus",
+  "engravedrecords.screen.no_files": "Keine MP3-, OGG- oder WAV-Dateien im Ordner gefunden",
   "engravedrecords.screen.title": "Titel der Platte",
   "engravedrecords.screen.engrave": "Gravieren",
   "engravedrecords.screen.open_folder": "Ordner öffnen",
@@ -62,5 +62,15 @@
   "engravedrecords.mic.error.not_connected": "Du bist nicht mit dem Voice-Chat verbunden. Prüfe Simple Voice Chat (Taste V) und versuch es nochmal.",
   "engravedrecords.mic.error.elsewhere": "Du nimmst gerade an einem anderen Mikrofon auf.",
   "engravedrecords.mic.error.nothing": "Es wurde nichts aufgenommen. Ist dein Mikrofon im Voice-Chat an (Push-to-Talk gedrückt halten)?",
-  "engravedrecords.upload.error.wav_format": "Nur unkomprimierte 16-Bit-WAV-Dateien werden unterstützt."
+  "engravedrecords.upload.error.wav_format": "Nur unkomprimierte 16-Bit-WAV-Dateien werden unterstützt.",
+  "engravedrecords.upload.error.player_storage_full": "Deine Lieder belegen schon dein Speicherlimit von %s MB auf diesem Server.",
+  "engravedrecords.upload.error.server_busy": "Gerade laden andere Spieler hoch. Versuch es gleich noch einmal.",
+  "engravedrecords.command.summary": "%s Lieder gespeichert, %s von %s belegt",
+  "engravedrecords.command.entry": "  „%s“ von %s, %s",
+  "engravedrecords.command.click_delete": "Klicken, um dieses Lied zu löschen\n%s",
+  "engravedrecords.command.page": "Seite %s von %s (/engravedrecords tracks <Seite>)",
+  "engravedrecords.command.id_too_short": "Gib mindestens die ersten %s Zeichen der Lied-ID an.",
+  "engravedrecords.command.not_found": "Kein Lied mit der ID %s.",
+  "engravedrecords.command.ambiguous": "Mehrere Lieder beginnen mit %s, gib mehr Zeichen an.",
+  "engravedrecords.command.deleted": "„%s“ gelöscht (%s). Platten mit diesem Lied bleiben jetzt stumm."
 }

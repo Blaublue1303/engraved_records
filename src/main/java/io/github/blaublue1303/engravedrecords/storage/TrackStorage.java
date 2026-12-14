@@ -12,7 +12,12 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.util.ArrayList;
 import java.util.HexFormat;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 import java.util.stream.Stream;
 
 /**
@@ -23,6 +28,13 @@ public final class TrackStorage {
     @Nullable
     private static Path dir;
     private static long usedBytes;
+    /** Wer welches Lied hochgeladen hat (Datei {@code index.tsv}), fuer Admin-Befehl und Limit pro Spieler. */
+    private static final Map<String, Entry> INDEX = new LinkedHashMap<>();
+    private static final String INDEX_FILE = "index.tsv";
+
+    /** Ein gespeichertes Lied. {@code uploader} ist null bei Liedern aus Versionen ohne Index. */
+    public record Entry(String id, long size, @Nullable UUID uploader, String uploaderName, String title, long createdMillis) {
+    }
 
     private TrackStorage() {
     }
@@ -45,10 +57,109 @@ public final class TrackStorage {
         } catch (IOException e) {
             EngravedRecords.LOGGER.error("Konnte Ordner fuer Lieder nicht anlegen: {}", dir, e);
         }
+        loadIndex();
     }
 
     public static void shutdown() {
         dir = null;
+        INDEX.clear();
+    }
+
+    private static void loadIndex() {
+        INDEX.clear();
+        if (dir == null) {
+            return;
+        }
+        Path file = dir.resolve(INDEX_FILE);
+        if (Files.isRegularFile(file)) {
+            try {
+                for (String line : Files.readAllLines(file)) {
+                    String[] f = line.split("\t", 6);
+                    if (f.length < 6 || !TrackInfo.isValidId(f[0])) {
+                        continue;
+                    }
+                    try {
+                        INDEX.put(f[0], new Entry(f[0], Long.parseLong(f[1]), f[2].isEmpty() ? null : UUID.fromString(f[2]),
+                                f[3], f[4], Long.parseLong(f[5])));
+                    } catch (IllegalArgumentException ignored) {
+                        // kaputte Zeile ueberspringen
+                    }
+                }
+            } catch (IOException e) {
+                EngravedRecords.LOGGER.warn("Konnte {} nicht lesen", file, e);
+            }
+        }
+        // Lieder ohne Eintrag (aeltere Versionen) aufnehmen, verschwundene entfernen
+        try (Stream<Path> files = Files.list(dir)) {
+            files.filter(p -> p.getFileName().toString().endsWith(".ogg")).forEach(p -> {
+                String id = p.getFileName().toString().replace(".ogg", "");
+                if (TrackInfo.isValidId(id) && !INDEX.containsKey(id)) {
+                    long size;
+                    try {
+                        size = Files.size(p);
+                    } catch (IOException e) {
+                        size = 0;
+                    }
+                    INDEX.put(id, new Entry(id, size, null, "?", "?", 0));
+                }
+            });
+        } catch (IOException e) {
+            EngravedRecords.LOGGER.warn("Konnte Liederordner nicht lesen", e);
+        }
+        INDEX.keySet().removeIf(id -> !exists(id));
+    }
+
+    private static void saveIndex() {
+        if (dir == null) {
+            return;
+        }
+        List<String> lines = new ArrayList<>();
+        for (Entry e : INDEX.values()) {
+            lines.add(String.join("\t", e.id(), Long.toString(e.size()), e.uploader() == null ? "" : e.uploader().toString(),
+                    clean(e.uploaderName()), clean(e.title()), Long.toString(e.createdMillis())));
+        }
+        try {
+            Path tmp = dir.resolve(INDEX_FILE + ".tmp");
+            Files.write(tmp, lines);
+            Files.move(tmp, dir.resolve(INDEX_FILE), StandardCopyOption.REPLACE_EXISTING);
+        } catch (IOException e) {
+            EngravedRecords.LOGGER.warn("Konnte den Liederindex nicht speichern", e);
+        }
+    }
+
+    private static String clean(String s) {
+        return s.replace('\t', ' ').replace('\n', ' ').replace('\r', ' ');
+    }
+
+    /** Alle gespeicherten Lieder, neueste zuletzt. */
+    public static List<Entry> entries() {
+        return List.copyOf(INDEX.values());
+    }
+
+    /** Bytes, die dieser Spieler schon belegt. */
+    public static long usedBytesBy(UUID uploader) {
+        return INDEX.values().stream().filter(e -> uploader.equals(e.uploader())).mapToLong(Entry::size).sum();
+    }
+
+    /** Loescht ein Lied. Platten mit diesem Lied bleiben stumm. */
+    public static boolean delete(String id) {
+        Path p = path(id);
+        if (p == null) {
+            return false;
+        }
+        try {
+            long size = Files.isRegularFile(p) ? Files.size(p) : 0;
+            boolean deleted = Files.deleteIfExists(p);
+            if (deleted) {
+                usedBytes = Math.max(0, usedBytes - size);
+            }
+            boolean known = INDEX.remove(id) != null;
+            saveIndex();
+            return deleted || known;
+        } catch (IOException e) {
+            EngravedRecords.LOGGER.warn("Konnte Lied {} nicht loeschen", id, e);
+            return false;
+        }
     }
 
     public static long usedBytes() {
@@ -94,6 +205,16 @@ public final class TrackStorage {
     /** Wuerde das Speichern von {@code size} neuen Bytes das Limit sprengen? */
     public static boolean wouldExceed(long size, long limitBytes) {
         return usedBytes + size > limitBytes;
+    }
+
+    /** Speichert die (bereits gepruefte) Datei, merkt sich, wer sie hochgeladen hat, und gibt ihre ID zurueck. */
+    public static String store(byte[] data, @Nullable UUID uploader, String uploaderName, String title) throws IOException {
+        String id = store(data);
+        if (!INDEX.containsKey(id)) {
+            INDEX.put(id, new Entry(id, data.length, uploader, uploaderName, title, System.currentTimeMillis()));
+            saveIndex();
+        }
+        return id;
     }
 
     /** Speichert die (bereits gepruefte) Datei und gibt ihre ID zurueck. */

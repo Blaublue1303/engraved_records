@@ -184,4 +184,30 @@ public final class EngravedRecordsGameTests {
         helper.getLevel().getServer().getPlayerList().remove(player);
         helper.succeed();
     }
+
+    /** Der Speicher merkt sich, wer ein Lied hochgeladen hat, und Admins koennen es loeschen. */
+    @GameTest(template = EMPTY)
+    public static void storageKnowsUploaderAndDeletes(GameTestHelper helper) throws java.io.IOException {
+        byte[] data = new byte[1234];
+        new java.util.Random(42).nextBytes(data);
+        java.util.UUID uploader = java.util.UUID.randomUUID();
+        long before = TrackStorage.usedBytes();
+        String id = TrackStorage.store(data, uploader, "Tester", "Index-Test");
+        helper.assertTrue(TrackStorage.entries().stream().anyMatch(e -> e.id().equals(id) && uploader.equals(e.uploader())),
+                "Lied fehlt im Index");
+        helper.assertTrue(TrackStorage.usedBytesBy(uploader) == data.length, "Speicher pro Spieler falsch: " + TrackStorage.usedBytesBy(uploader));
+        helper.assertTrue(TrackStorage.delete(id), "Loeschen fehlgeschlagen");
+        helper.assertFalse(TrackStorage.exists(id), "Datei ist noch da");
+        helper.assertTrue(TrackStorage.usedBytesBy(uploader) == 0, "Index nicht aufgeraeumt");
+        helper.assertTrue(TrackStorage.usedBytes() == before, "Belegter Speicher stimmt nicht");
+        helper.succeed();
+    }
+
+    /** Andere Mods erkennen gravierte Platten ueber das Tag c:music_discs. */
+    @GameTest(template = EMPTY)
+    public static void engravedRecordIsMusicDisc(GameTestHelper helper) {
+        helper.assertTrue(new ItemStack(ModContent.ENGRAVED_RECORD.get()).is(net.neoforged.neoforge.common.Tags.Items.MUSIC_DISCS),
+                "Gravierte Platte fehlt im Tag c:music_discs");
+        helper.succeed();
+    }
 }

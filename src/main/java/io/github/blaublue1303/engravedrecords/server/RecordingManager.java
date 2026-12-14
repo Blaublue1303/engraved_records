@@ -240,15 +240,18 @@ public final class RecordingManager {
         if (TrackStorage.wouldExceed(result.data().length, storageLimit)) {
             return Component.translatable("engravedrecords.upload.error.storage_full");
         }
+        if (player != null && UploadManager.overPlayerLimit(player, result.data().length)) {
+            return Component.translatable("engravedrecords.upload.error.player_storage_full", Config.MAX_STORAGE_MB_PER_PLAYER.get());
+        }
+        String name = player != null ? player.getGameProfile().getName() : "?";
+        String title = TrackInfo.sanitizeTitle(String.format(recordingTitlePattern(player), name));
         String id;
         try {
-            id = TrackStorage.store(result.data());
+            id = TrackStorage.store(result.data(), player != null ? player.getUUID() : null, name, title);
         } catch (IOException e) {
             EngravedRecords.LOGGER.error("Konnte Aufnahme nicht speichern", e);
             return Component.translatable("engravedrecords.upload.error.save");
         }
-        String name = player != null ? player.getGameProfile().getName() : "?";
-        String title = TrackInfo.sanitizeTitle(String.format(Config.RECORDING_TITLE.get(), name));
         TrackInfo track = new TrackInfo(id, title, name, result.durationTicks());
         mic.engrave(track);
         level.playSound(null, r.pos, SoundEvents.SMITHING_TABLE_USE, SoundSource.BLOCKS, 1.0F, 1.2F);
@@ -258,6 +261,19 @@ public final class RecordingManager {
                     track.formattedDuration()).withStyle(ChatFormatting.GREEN), false);
         }
         return null;
+    }
+
+    /**
+     * Titelmuster fuer Aufnahmen: aus der Config, sonst in der Sprache des aufnehmenden Spielers.
+     * Der Titel wird auf der Platte gespeichert, deshalb entscheidet die Sprache beim Aufnehmen.
+     */
+    static String recordingTitlePattern(@Nullable ServerPlayer player) {
+        String configured = Config.RECORDING_TITLE.get();
+        if (configured != null && !configured.isBlank() && configured.contains("%s")) {
+            return configured;
+        }
+        String language = player != null ? player.clientInformation().language() : "en_us";
+        return language != null && language.startsWith("de_") ? "Aufnahme von %s" : "Recording by %s";
     }
 
     /** Schneidet Stille am Anfang und Ende ab (laesst je 0,25 s stehen). */
