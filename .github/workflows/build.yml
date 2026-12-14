@@ -24,6 +24,21 @@ jobs:
           name: engraved-records-jar
           path: build/libs/*.jar
 
+  oldest-neoforge:
+    # Prueft, dass die Mod auch mit der aeltesten NeoForge-Version fuer 1.21.1 baut und die Game-Tests besteht
+    # (neoforge.mods.toml erlaubt [21.1,)).
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build und Game-Tests mit NeoForge 21.1.1
+        timeout-minutes: 20
+        run: ./gradlew build runGameTestServer -Pneo_version=21.1.1
+
   client-test:
     # Startet den echten Client mit virtuellem Bildschirm und testet Upload + Abspielen
     runs-on: ubuntu-latest
