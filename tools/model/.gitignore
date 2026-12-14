@@ -1,0 +1,5 @@
+tex/
+models/
+*.png
+*.gif
+__pycache__/

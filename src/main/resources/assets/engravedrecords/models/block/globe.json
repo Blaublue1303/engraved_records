@@ -1,0 +1,314 @@
+{
+ "parent": "minecraft:block/block",
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "particle": "engravedrecords:block/cabinet_side",
+  "wood": "engravedrecords:block/cabinet_wood",
+  "side": "engravedrecords:block/cabinet_side",
+  "front": "engravedrecords:block/theme_front",
+  "lid": "engravedrecords:block/cabinet_lid",
+  "trim": "engravedrecords:block/brass_trim",
+  "brass": "engravedrecords:block/brass",
+  "chrome": "engravedrecords:block/chrome",
+  "horn": "engravedrecords:block/horn_inner",
+  "iron": "engravedrecords:block/machine_side",
+  "platter": "engravedrecords:block/platter_green",
+  "globe": "engravedrecords:block/globe"
+ },
+ "elements": [
+  {
+   "name": "globe",
+   "from": [
+    0.9,
+    13.2,
+    10.5
+   ],
+   "to": [
+    5.5,
+    16.0,
+    15.1
+   ],
+   "faces": {
+    "north": {
+     "texture": "#globe",
+     "uv": [
+      0,
+      3.8000000000000007,
+      8,
+      12.2
+     ]
+    },
+    "south": {
+     "texture": "#globe",
+     "uv": [
+      8,
+      3.8000000000000007,
+      16,
+      12.2
+     ]
+    },
+    "east": {
+     "texture": "#globe",
+     "uv": [
+      4,
+      3.8000000000000007,
+      12,
+      12.2
+     ]
+    },
+    "west": {
+     "texture": "#globe",
+     "uv": [
+      12,
+      3.8000000000000007,
+      16,
+      12.2
+     ]
+    },
+    "up": {
+     "texture": "#globe",
+     "uv": [
+      4,
+      4,
+      8,
+      8
+     ]
+    },
+    "down": {
+     "texture": "#globe",
+     "uv": [
+      8,
+      8,
+      12,
+      12
+     ]
+    }
+   }
+  },
+  {
+   "name": "globe",
+   "from": [
+    1.68,
+    12.3,
+    11.28
+   ],
+   "to": [
+    4.72,
+    16.9,
+    14.32
+   ],
+   "faces": {
+    "north": {
+     "texture": "#globe",
+     "uv": [
+      0,
+      1.1000000000000005,
+      8,
+      14.899999999999999
+     ]
+    },
+    "south": {
+     "texture": "#globe",
+     "uv": [
+      8,
+      1.1000000000000005,
+      16,
+      14.899999999999999
+     ]
+    },
+    "east": {
+     "texture": "#globe",
+     "uv": [
+      4,
+      1.1000000000000005,
+      12,
+      14.899999999999999
+     ]
+    },
+    "west": {
+     "texture": "#globe",
+     "uv": [
+      12,
+      1.1000000000000005,
+      16,
+      14.899999999999999
+     ]
+    },
+    "up": {
+     "texture": "#globe",
+     "uv": [
+      4,
+      4,
+      8,
+      8
+     ]
+    },
+    "down": {
+     "texture": "#globe",
+     "uv": [
+      8,
+      8,
+      12,
+      12
+     ]
+    }
+   }
+  },
+  {
+   "name": "globe",
+   "from": [
+    1.051,
+    13.242,
+    10.651
+   ],
+   "to": [
+    5.349,
+    15.958,
+    14.949
+   ],
+   "faces": {
+    "north": {
+     "texture": "#globe",
+     "uv": [
+      0,
+      3.926,
+      8,
+      12.074
+     ]
+    },
+    "south": {
+     "texture": "#globe",
+     "uv": [
+      8,
+      3.926,
+      16,
+      12.074
+     ]
+    },
+    "east": {
+     "texture": "#globe",
+     "uv": [
+      4,
+      3.926,
+      12,
+      12.074
+     ]
+    },
+    "west": {
+     "texture": "#globe",
+     "uv": [
+      12,
+      3.926,
+      16,
+      12.074
+     ]
+    },
+    "up": {
+     "texture": "#globe",
+     "uv": [
+      4,
+      4,
+      8,
+      8
+     ]
+    },
+    "down": {
+     "texture": "#globe",
+     "uv": [
+      8,
+      8,
+      12,
+      12
+     ]
+    }
+   },
+   "rotation": {
+    "angle": 45,
+    "axis": "y",
+    "origin": [
+     3.2,
+     14.6,
+     12.8
+    ]
+   }
+  },
+  {
+   "name": "globe",
+   "from": [
+    1.775,
+    12.369,
+    11.375
+   ],
+   "to": [
+    4.625,
+    16.831,
+    14.225
+   ],
+   "faces": {
+    "north": {
+     "texture": "#globe",
+     "uv": [
+      0,
+      1.3070000000000004,
+      8,
+      14.693
+     ]
+    },
+    "south": {
+     "texture": "#globe",
+     "uv": [
+      8,
+      1.3070000000000004,
+      16,
+      14.693
+     ]
+    },
+    "east": {
+     "texture": "#globe",
+     "uv": [
+      4,
+      1.3070000000000004,
+      12,
+      14.693
+     ]
+    },
+    "west": {
+     "texture": "#globe",
+     "uv": [
+      12,
+      1.3070000000000004,
+      16,
+      14.693
+     ]
+    },
+    "up": {
+     "texture": "#globe",
+     "uv": [
+      4,
+      4,
+      8,
+      8
+     ]
+    },
+    "down": {
+     "texture": "#globe",
+     "uv": [
+      8,
+      8,
+      12,
+      12
+     ]
+    }
+   },
+   "rotation": {
+    "angle": 45,
+    "axis": "y",
+    "origin": [
+     3.2,
+     14.6,
+     12.8
+    ]
+   }
+  }
+ ]
+}

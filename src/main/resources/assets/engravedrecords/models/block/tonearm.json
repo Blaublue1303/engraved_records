@@ -1,0 +1,295 @@
+{
+ "parent": "minecraft:block/block",
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "particle": "engravedrecords:block/cabinet_side",
+  "wood": "engravedrecords:block/cabinet_wood",
+  "side": "engravedrecords:block/cabinet_side",
+  "front": "engravedrecords:block/cabinet_front",
+  "lid": "engravedrecords:block/cabinet_lid",
+  "trim": "engravedrecords:block/brass_trim",
+  "brass": "engravedrecords:block/brass",
+  "chrome": "engravedrecords:block/chrome",
+  "horn": "engravedrecords:block/horn_inner",
+  "iron": "engravedrecords:block/machine_side",
+  "platter": "engravedrecords:block/platter_red"
+ },
+ "elements": [
+  {
+   "name": "arm",
+   "from": [
+    13.75,
+    10.2,
+    4.5
+   ],
+   "to": [
+    14.25,
+    10.6,
+    14.0
+   ],
+   "faces": {
+    "north": {
+     "texture": "#chrome",
+     "uv": [
+      0,
+      0,
+      1,
+      9
+     ]
+    },
+    "south": {
+     "texture": "#chrome",
+     "uv": [
+      0,
+      0,
+      1,
+      9
+     ]
+    },
+    "east": {
+     "texture": "#chrome",
+     "uv": [
+      0,
+      0,
+      1,
+      9
+     ]
+    },
+    "west": {
+     "texture": "#chrome",
+     "uv": [
+      0,
+      0,
+      1,
+      9
+     ]
+    },
+    "up": {
+     "texture": "#chrome",
+     "uv": [
+      0,
+      0,
+      1,
+      9
+     ]
+    },
+    "down": {
+     "texture": "#chrome",
+     "uv": [
+      0,
+      0,
+      1,
+      9
+     ]
+    }
+   }
+  },
+  {
+   "name": "weight",
+   "from": [
+    13.25,
+    9.9,
+    14.0
+   ],
+   "to": [
+    14.75,
+    11,
+    15.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#iron",
+     "uv": [
+      0,
+      0,
+      2,
+      2
+     ]
+    },
+    "south": {
+     "texture": "#iron",
+     "uv": [
+      0,
+      0,
+      2,
+      2
+     ]
+    },
+    "east": {
+     "texture": "#iron",
+     "uv": [
+      0,
+      0,
+      2,
+      2
+     ]
+    },
+    "west": {
+     "texture": "#iron",
+     "uv": [
+      0,
+      0,
+      2,
+      2
+     ]
+    },
+    "up": {
+     "texture": "#iron",
+     "uv": [
+      0,
+      0,
+      2,
+      2
+     ]
+    },
+    "down": {
+     "texture": "#iron",
+     "uv": [
+      0,
+      0,
+      2,
+      2
+     ]
+    }
+   }
+  },
+  {
+   "name": "headshell",
+   "from": [
+    13.25,
+    9.8,
+    3.75
+   ],
+   "to": [
+    14.75,
+    10.6,
+    5.25
+   ],
+   "faces": {
+    "north": {
+     "texture": "#iron",
+     "uv": [
+      0,
+      0,
+      2,
+      2
+     ]
+    },
+    "south": {
+     "texture": "#iron",
+     "uv": [
+      0,
+      0,
+      2,
+      2
+     ]
+    },
+    "east": {
+     "texture": "#iron",
+     "uv": [
+      0,
+      0,
+      2,
+      2
+     ]
+    },
+    "west": {
+     "texture": "#iron",
+     "uv": [
+      0,
+      0,
+      2,
+      2
+     ]
+    },
+    "up": {
+     "texture": "#iron",
+     "uv": [
+      0,
+      0,
+      2,
+      2
+     ]
+    },
+    "down": {
+     "texture": "#iron",
+     "uv": [
+      0,
+      0,
+      2,
+      2
+     ]
+    }
+   }
+  },
+  {
+   "name": "needle",
+   "from": [
+    13.9,
+    9.5,
+    4.4
+   ],
+   "to": [
+    14.1,
+    9.8,
+    4.6
+   ],
+   "faces": {
+    "north": {
+     "texture": "#chrome",
+     "uv": [
+      0,
+      0,
+      1,
+      1
+     ]
+    },
+    "south": {
+     "texture": "#chrome",
+     "uv": [
+      0,
+      0,
+      1,
+      1
+     ]
+    },
+    "east": {
+     "texture": "#chrome",
+     "uv": [
+      0,
+      0,
+      1,
+      1
+     ]
+    },
+    "west": {
+     "texture": "#chrome",
+     "uv": [
+      0,
+      0,
+      1,
+      1
+     ]
+    },
+    "up": {
+     "texture": "#chrome",
+     "uv": [
+      0,
+      0,
+      1,
+      1
+     ]
+    },
+    "down": {
+     "texture": "#chrome",
+     "uv": [
+      0,
+      0,
+      1,
+      1
+     ]
+    }
+   }
+  }
+ ]
+}

@@ -62,20 +62,20 @@ public final class ModContent {
     // ------------------------------------------------------------------ Bloecke
     public static final DeferredBlock<RecordEngraverBlock> RECORD_ENGRAVER = BLOCKS.registerBlock("record_engraver",
             RecordEngraverBlock::new,
-            BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.5F).sound(SoundType.WOOD));
+            BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.5F).sound(SoundType.WOOD).noOcclusion());
 
     public static final DeferredBlock<MusicBoxBlock> MUSIC_BOX = BLOCKS.registerBlock("music_box",
             MusicBoxBlock::new,
-            BlockBehaviour.Properties.of().mapColor(MapColor.DIRT).strength(2.0F, 6.0F).sound(SoundType.WOOD));
+            BlockBehaviour.Properties.of().mapColor(MapColor.DIRT).strength(2.0F, 6.0F).sound(SoundType.WOOD).noOcclusion());
 
     public static final DeferredBlock<ThemeMusicBoxBlock> THEME_MUSIC_BOX = BLOCKS.registerBlock("theme_music_box",
             ThemeMusicBoxBlock::new,
-            BlockBehaviour.Properties.of().mapColor(MapColor.DIRT).strength(2.0F, 6.0F).sound(SoundType.WOOD));
+            BlockBehaviour.Properties.of().mapColor(MapColor.DIRT).strength(2.0F, 6.0F).sound(SoundType.WOOD).noOcclusion());
 
     /** Mikrofon fuer Aufnahmen per Simple Voice Chat. Leuchtet leicht, waehrend es aufnimmt. */
     public static final DeferredBlock<MicrophoneBlock> MICROPHONE = BLOCKS.registerBlock("microphone",
             MicrophoneBlock::new,
-            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.5F).sound(SoundType.WOOD)
+            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.5F).sound(SoundType.WOOD).noOcclusion()
                     .lightLevel(state -> state.getValue(MicrophoneBlock.RECORDING) ? 7 : 0));
 
     // ------------------------------------------------------------------ Items

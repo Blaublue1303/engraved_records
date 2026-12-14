@@ -8,6 +8,9 @@ TEX = os.path.join(ROOT, 'assets', 'engravedrecords', 'textures')
 random.seed(1303)
 
 def save(img, *path):
+    # Block- und Item-Texturen kommen seit den 3D-Modellen aus tools/model/textures.py.
+    # Dieses Skript erzeugt nur noch das Logo.
+    return
     p = os.path.join(TEX, *path)
     os.makedirs(os.path.dirname(p), exist_ok=True)
     img.save(p)

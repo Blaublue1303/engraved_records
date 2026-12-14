@@ -42,6 +42,20 @@ Minecraft-Mod fuer **NeoForge 1.21.1**: Brenne deine eigene Musik auf Schallplat
   Stille am Anfang und Ende wird abgeschnitten. Hoechstens 2 Minuten (einstellbar).
 - Ohne Simple Voice Chat funktioniert der Rest der Mod ganz normal, nur das Mikrofon sagt dann Bescheid.
 
+## Modelle und Animationen
+
+Alle Bloecke sind 3D-Modelle mit Animationen (gebaut per Skript in `tools/model/`, siehe dort):
+
+- **Musikbox**: Grammophon mit Messingtrichter. Beim Abspielen dreht sich die Platte, der Tonarm
+  schwenkt auf die Platte und wandert im Lauf des Lieds nach innen, aus dem Trichter steigen Noten auf.
+- **Themen-Musikbox**: Grammophon mit Weltkugel, die sich beim Abspielen mitdreht.
+- **Plattengraveur**: Schneidmaschine. Beim Gravieren dreht sich die Platte schnell und der
+  Schneidkopf faehrt ueber die Platte.
+- **Mikrofon**: Studio-Mikrofon auf einem Pult. Beim Aufnehmen pulsiert die rote Lampe und die Platte dreht sich.
+- **Platten**: echte 3D-Scheiben mit erhabenem Etikett, gravierte Platten glaenzen animiert.
+
+Die beweglichen Teile zeichnet ein BlockEntityRenderer (keine zusaetzliche Bibliothek noetig).
+
 ## Server und Sicherheit
 
 - Die Mod muss auf **Server und Client** installiert sein. Jeder Spieler mit der Mod hoert die Lieder.

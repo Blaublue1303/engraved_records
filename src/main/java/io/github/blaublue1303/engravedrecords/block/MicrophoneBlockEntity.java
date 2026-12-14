@@ -18,4 +18,11 @@ public class MicrophoneBlockEntity extends RecordEngraverBlockEntity {
             }
         }
     }
+
+    /** Teller dreht sich, solange aufgenommen wird. */
+    @Override
+    protected boolean isRunning() {
+        BlockState state = getBlockState();
+        return state.hasProperty(MicrophoneBlock.RECORDING) && state.getValue(MicrophoneBlock.RECORDING);
+    }
 }
