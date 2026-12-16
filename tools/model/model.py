@@ -35,6 +35,19 @@ def disc_y(name, cx, cz, y0, y1, r, top, side, bottom=None):
                        uv=[0, 0, 2 * s, y1 - y0], faces=('east', 'west'), rot=rot))
         els.append(box(name + "_rim", (cx - s, y0, cz - a), (cx + s, y1, cz + a), side,
                        uv=[0, 0, 2 * s, y1 - y0], faces=('north', 'south'), rot=rot))
+    # Fuellflaechen knapp unter der Deckflaeche (und ueber der Unterseite): Die runde Textur ist
+    # am Rand pixelig; wo sie durchsichtig ist, sieht man jetzt die Randfarbe statt durch die Scheibe.
+    # Die acht Streifen haben denselben Grundriss wie die Randstuecke und ergeben zusammen genau das 16-Eck.
+    k = 0
+    for ang in (0, 22.5, 45, -22.5):
+        rot = {"angle": ang, "axis": "y", "origin": [cx, y0, cz]} if ang else None
+        for (hx, hz) in ((a, s), (s, a)):
+            k += 1
+            e = 0.01 * k
+            els.append(box(name + "_fill", (cx - hx, y1 - e, cz - hz), (cx + hx, y1 - e, cz + hz), {'up': side},
+                           uv=[0, 0, 2, 2], faces=('up',), rot=rot))
+            els.append(box(name + "_fill", (cx - hx, y0 + e, cz - hz), (cx + hx, y0 + e, cz + hz), {'down': side},
+                           uv=[0, 0, 2, 2], faces=('down',), rot=rot))
     return els
 
 def disc_z(name, cx, cy, z0, z1, r, face, side):
@@ -85,31 +98,60 @@ def tonearm_base():
             box("tonearm_cap", (px - 0.6, 10, pz - 0.6), (px + 0.6, 10.4, pz + 0.6), '#chrome', uv=[0, 0, 1, 1])]
 
 def horn():
-    """Messingtrichter: senkrechtes Rohr, dann ein Trichter, der nach vorne oben zeigt"""
+    """Messingtrichter: senkrechtes Rohr, dann ein geschlossener Stufentrichter, der nach vorne oben zeigt.
+    Jede Stufe ist ein Ring aus vier Platten; zwischen zwei Stufen schliesst ein flacher Kragen
+    die Stufe, damit nirgends ein Spalt bleibt (bis 0.2.0 waren die Ringe offen)."""
     els = []
     ox, oy, oz = 4, 14, 13.5
     els.append(box("horn_neck", (ox - 1, 8, oz - 1), (ox + 1, 12, oz + 1), '#brass', uv=[0, 0, 2, 4]))
     els.append(box("horn_elbow", (ox - 1.5, 11.5, oz - 1.5), (ox + 1.5, 14.5, oz + 1.5), '#brass', uv=[0, 0, 3, 3]))
     rot = {"angle": -45, "axis": "x", "origin": [ox, oy, oz]}
-    segs = [(0, 1.2, 2.3), (2, 1.6, 1.8), (3.5, 2.2, 1.6), (4.8, 2.9, 1.4), (5.9, 3.7, 1.1)]
     th = 0.5
-    for i, (t, h, L) in enumerate(segs):
-        y0, y1 = oy + t, oy + t + L
-        tex_o, tex_i = '#brass', '#horn'
-        out_uv = [0, 0, 2 * h, L]
-        # vier Platten: West, Ost, Nord, Sued
-        els.append(box("horn_w", (ox - h - th, y0, oz - h - th), (ox - h, y1, oz + h + th),
-                       {'west': tex_o, 'east': tex_i, 'up': tex_o, 'down': tex_o, 'north': tex_o, 'south': tex_o}, uv=out_uv, rot=rot))
-        els.append(box("horn_e", (ox + h, y0, oz - h - th), (ox + h + th, y1, oz + h + th),
-                       {'east': tex_o, 'west': tex_i, 'up': tex_o, 'down': tex_o, 'north': tex_o, 'south': tex_o}, uv=out_uv, rot=rot))
-        els.append(box("horn_n", (ox - h, y0, oz - h - th), (ox + h, y1, oz - h),
-                       {'north': tex_o, 'south': tex_i, 'up': tex_o, 'down': tex_o}, uv=out_uv, rot=rot,
+    # (Beginn entlang der Trichterachse, halbe Innenweite); jede Stufe reicht bis zum Beginn der naechsten
+    segs = [(0.0, 1.0), (2.0, 1.5), (3.5, 2.1), (4.8, 2.8), (5.9, 3.6)]
+    mouth = 7.0
+    o, i_ = '#brass', '#horn'
+    def ring(name, y0, y1, hin, hout, inner_tex, faces_end):
+        """vier Platten um die Achse; Innenweite hin, Aussenweite hout"""
+        w = hout - hin
+        out = []
+        ends = {d: o for d in faces_end}
+        uv_side = [0, 0, 2 * hout, y1 - y0]
+        uv_end = [0, 0, 2 * hout, w]
+        # West/Ost ueber die volle Tiefe, Nord/Sued dazwischen: die Ecken sind dicht
+        out.append(box(name + "_w", (ox - hout, y0, oz - hout), (ox - hin, y1, oz + hout),
+                       dict({'west': o, 'east': inner_tex, 'north': o, 'south': o}, **ends),
+                       uv={'west': uv_side, 'east': uv_side, 'north': [0, 0, w, y1 - y0], 'south': [0, 0, w, y1 - y0],
+                           'up': uv_end, 'down': uv_end}, rot=rot))
+        out.append(box(name + "_e", (ox + hin, y0, oz - hout), (ox + hout, y1, oz + hout),
+                       dict({'east': o, 'west': inner_tex, 'north': o, 'south': o}, **ends),
+                       uv={'east': uv_side, 'west': uv_side, 'north': [0, 0, w, y1 - y0], 'south': [0, 0, w, y1 - y0],
+                           'up': uv_end, 'down': uv_end}, rot=rot))
+        out.append(box(name + "_n", (ox - hin, y0, oz - hout), (ox + hin, y1, oz - hin),
+                       dict({'north': o, 'south': inner_tex}, **ends),
+                       uv={'north': uv_side, 'south': uv_side, 'up': uv_end, 'down': uv_end}, rot=rot,
                        faces=('north', 'south', 'up', 'down')))
-        els.append(box("horn_s", (ox - h, y0, oz + h), (ox + h, y1, oz + h + th),
-                       {'south': tex_o, 'north': tex_i, 'up': tex_o, 'down': tex_o}, uv=out_uv, rot=rot,
+        out.append(box(name + "_s", (ox - hin, y0, oz + hin), (ox + hin, y1, oz + hout),
+                       dict({'south': o, 'north': inner_tex}, **ends),
+                       uv={'south': uv_side, 'north': uv_side, 'up': uv_end, 'down': uv_end}, rot=rot,
                        faces=('north', 'south', 'up', 'down')))
+        return out
+    for k, (t, h) in enumerate(segs):
+        t_next = segs[k + 1][0] if k + 1 < len(segs) else mouth
+        y0, y1 = oy + t, oy + t_next
+        last = k + 1 == len(segs)
+        if k == 0:
+            els += ring("horn%d" % k, y0, y1, h, h + th, i_, ('down',) + (('up',) if last else ()))
+        else:
+            hp = segs[k - 1][1]
+            # Kragen: schliesst die Stufe von der alten auf die neue Weite
+            collar = ring("horn%d_collar" % k, y0, y0 + th, hp, h + th, i_, ('down', 'up'))
+            for e in collar:
+                e["faces"]["up"]["texture"] = i_      # Stufe innen: dunkle Trichterfarbe
+            els += collar
+            els += ring("horn%d" % k, y0 + th, y1, h, h + th, i_, ('up',) if last else ())
     # dunkler Boden im Trichter, damit er hohl aussieht
-    els.append(box("horn_back", (ox - 1.25, oy + 0.4, oz - 1.25), (ox + 1.25, oy + 0.5, oz + 1.25), {'up': '#horn'},
+    els.append(box("horn_back", (ox - 1, oy + 0.4, oz - 1), (ox + 1, oy + 0.5, oz + 1), {'up': '#horn'},
                    uv=[0, 8, 2, 10], faces=('up',), rot=rot))
     return els
 
