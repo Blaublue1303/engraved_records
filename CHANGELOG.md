@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.2.1]
+
+Made with the help of AI (Claude by Anthropic).
+
+**Models without gaps**
+- Music box: the brass horn is rebuilt as a closed, stepped funnel. Before, its rings were open and you could look through the gaps between them.
+- Turntables and records (music box, theme music box, record engraver, microphone): the round top and bottom no longer show small holes at the pixelated edge, where you could see through the disc.
+- The item models of the music box, theme music box, record engraver and microphone use the same fixed parts.
+- No gameplay changes; positions and animations are the same as in 0.2.0.
+
 ## [0.2.0]
 
 Made with the help of AI (Claude by Anthropic).
