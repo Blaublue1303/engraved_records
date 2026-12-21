@@ -1,13 +1,13 @@
 name: Release
 
-# Neue Version veroeffentlichen: Version in gradle.properties und CHANGELOG.md eintragen,
-# committen, dann ein Tag wie "v0.1.1" pushen. Der Workflow baut das Jar, haengt es an ein
-# GitHub-Release und laedt es auf CurseForge hoch.
-# Voraussetzung: Repository-Secret CURSEFORGE_TOKEN und curseforge_project_id in gradle.properties.
+# Automatisch: Bei jedem Push auf main wird mod_version aus gradle.properties gelesen.
+# Fehlt der Tag v<Version>, baut der Workflow das Jar, laedt es auf CurseForge hoch und legt
+# Tag plus GitHub-Release selbst an. Existiert der Tag schon, passiert nichts.
+# Voraussetzung: Repository-Secret CURSEFORGE_TOKEN.
 
 on:
   push:
-    tags: ['v*']
+    branches: [main]
 
 permissions:
   contents: write
@@ -17,17 +17,34 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Neue Version?
+        id: v
+        run: |
+          version=$(grep -E '^mod_version=' gradle.properties | cut -d= -f2 | tr -d '\r ')
+          tag="v$version"
+          if git ls-remote --exit-code --tags origin "refs/tags/$tag" >/dev/null 2>&1; then
+            echo "Tag $tag existiert schon, nichts zu tun."
+            echo "new=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "new=true" >> "$GITHUB_OUTPUT"
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-java@v4
+        if: steps.v.outputs.new == 'true'
         with:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@v4
+        if: steps.v.outputs.new == 'true'
       - run: ./gradlew build publishMods
+        if: steps.v.outputs.new == 'true'
         env:
           CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
       - name: Changelog-Abschnitt dieser Version
+        if: steps.v.outputs.new == 'true'
         run: |
-          version="${GITHUB_REF_NAME#v}"
+          version="${{ steps.v.outputs.version }}"
           awk -v v="$version" '
             /^## / { if (found) exit; if (index($0, "[" v "]") || index($0, "## " v)) { found = 1; next } }
             found { print }
@@ -35,6 +52,10 @@ jobs:
           if [ ! -s release-notes.md ]; then echo "Siehe CHANGELOG.md" > release-notes.md; fi
           cat release-notes.md
       - uses: softprops/action-gh-release@v2
+        if: steps.v.outputs.new == 'true'
         with:
+          tag_name: ${{ steps.v.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          name: ${{ steps.v.outputs.tag }}
           files: build/libs/*.jar
           body_path: release-notes.md
