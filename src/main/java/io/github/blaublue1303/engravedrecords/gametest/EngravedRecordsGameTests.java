@@ -6,6 +6,7 @@ import io.github.blaublue1303.engravedrecords.block.MicrophoneBlock;
 import io.github.blaublue1303.engravedrecords.block.MicrophoneBlockEntity;
 import io.github.blaublue1303.engravedrecords.block.MusicBoxBlockEntity;
 import io.github.blaublue1303.engravedrecords.block.MusicBoxMode;
+import io.github.blaublue1303.engravedrecords.block.MusicBoxVolume;
 import io.github.blaublue1303.engravedrecords.item.TrackInfo;
 import io.github.blaublue1303.engravedrecords.server.RecordingManager;
 import io.github.blaublue1303.engravedrecords.storage.TrackStorage;
@@ -137,6 +138,39 @@ public final class EngravedRecordsGameTests {
         net.minecraft.nbt.CompoundTag tag = box.saveWithoutMetadata(helper.getLevel().registryAccess());
         box.loadWithComponents(tag, helper.getLevel().registryAccess());
         helper.assertTrue(box.getZones().size() == 1, "Bereiche gehen beim Speichern verloren");
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void musicBoxVolumeStepsAndSaves(GameTestHelper helper) {
+        // Schrittlogik: 10er-Schritte, 10..100, Standard 100
+        helper.assertTrue(MusicBoxVolume.DEFAULT == 100, "Standard muss 100 % sein");
+        helper.assertTrue(MusicBoxVolume.next(100) == 10, "Nach 100 % muss 10 % kommen");
+        helper.assertTrue(MusicBoxVolume.next(10) == 20, "Nach 10 % muss 20 % kommen");
+        helper.assertTrue(MusicBoxVolume.next(90) == 100, "Nach 90 % muss 100 % kommen");
+        helper.assertTrue(MusicBoxVolume.clamp(0) == 10, "Unter 10 % muss auf 10 % begrenzt werden");
+        helper.assertTrue(MusicBoxVolume.clamp(55) == 60, "55 % muss auf 60 % gerundet werden");
+        helper.assertTrue(MusicBoxVolume.clamp(250) == 100, "Ueber 100 % muss auf 100 % begrenzt werden");
+
+        // Block: Stufen weiterschalten, speichern, wieder laden
+        BlockPos pos = new BlockPos(1, 1, 1);
+        helper.setBlock(pos, ModContent.MUSIC_BOX.get());
+        if (!(helper.getBlockEntity(pos) instanceof MusicBoxBlockEntity box)) {
+            helper.fail("Keine Musikbox");
+            return;
+        }
+        helper.assertTrue(box.getVolume() == 100, "Neue Musikbox muss 100 % haben, ist " + box.getVolume());
+        helper.assertTrue(box.cycleVolume() == 10, "Erste Stufe nach 100 % muss 10 % sein");
+        helper.assertTrue(box.cycleVolume() == 20, "Zweite Stufe muss 20 % sein");
+        net.minecraft.nbt.CompoundTag tag = box.saveWithoutMetadata(helper.getLevel().registryAccess());
+        MusicBoxBlockEntity loaded = new MusicBoxBlockEntity(box.getBlockPos(), box.getBlockState());
+        loaded.loadWithComponents(tag, helper.getLevel().registryAccess());
+        helper.assertTrue(loaded.getVolume() == 20, "Lautstaerke geht beim Speichern verloren, ist " + loaded.getVolume());
+
+        // Alte Welten ohne Wert: Standard 100 %
+        MusicBoxBlockEntity old = new MusicBoxBlockEntity(box.getBlockPos(), box.getBlockState());
+        old.loadWithComponents(new net.minecraft.nbt.CompoundTag(), helper.getLevel().registryAccess());
+        helper.assertTrue(old.getVolume() == 100, "Ohne gespeicherten Wert muss 100 % gelten");
         helper.succeed();
     }
 

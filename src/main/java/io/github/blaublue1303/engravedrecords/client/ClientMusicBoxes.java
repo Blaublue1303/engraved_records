@@ -38,8 +38,12 @@ public final class ClientMusicBoxes {
         }
         long now = mc.level.getGameTime();
         boolean loop = be.getMode().loops();
+        float volume = be.getVolume() / 100F;
         Active a = ACTIVE.get(pos);
         if (a != null && a.trackId.equals(track.id()) && a.startTime == be.getStartTime()) {
+            if (a.sound instanceof RecordSoundInstance record) {
+                record.setVolumeScale(volume); // Lautstaerke-Aenderung wirkt sofort
+            }
             if (mc.getSoundManager().isActive(a.sound) || now < a.retryAfter) {
                 return;
             }
@@ -61,15 +65,17 @@ public final class ClientMusicBoxes {
         AbstractSoundInstance sound;
         if (be instanceof ThemeMusicBoxBlockEntity theme) {
             // Themen-Musikbox: Lautstaerke haengt vom Bereich ab, in dem der Spieler steht
-            sound = new ZoneSoundInstance(track, file, loop, skip, () -> zoneVolume(theme));
+            sound = new ZoneSoundInstance(track, file, loop, skip, () -> zoneVolume(theme) * theme.getVolume() / 100.0);
         } else {
-            sound = new RecordSoundInstance(track, file, pos, loop, skip);
+            RecordSoundInstance record = new RecordSoundInstance(track, file, pos, loop, skip);
+            record.setVolumeScale(volume);
+            sound = record;
         }
         mc.getSoundManager().play(sound);
         ACTIVE.put(pos.immutable(), new Active(sound, track.id(), be.getStartTime(), now + 40));
     }
 
-    /** Lautstaerke (0..1) fuer den eigenen Spieler in den Bereichen dieser Themen-Musikbox. */
+    /** Lautstaerke (0..1) fuer den eigenen Spieler in den Bereichen dieser Themen-Musikbox, ohne den Wert der Box. */
     public static double zoneVolume(ThemeMusicBoxBlockEntity theme) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || theme.isRemoved() || mc.level != theme.getLevel()) {

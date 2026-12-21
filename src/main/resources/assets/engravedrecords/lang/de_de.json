@@ -36,6 +36,7 @@
   "engravedrecords.upload.error.channels": "Nicht unterstützte Kanalanzahl (%s). Erlaubt: Mono oder Stereo.",
   "engravedrecords.upload.error.rate": "Nicht unterstützte Abtastrate (%s Hz).",
   "engravedrecords.upload.error.timeout": "Die Prüfung hat zu lange gedauert.",
+  "engravedrecords.music_box.volume": "Lautstärke: %s %%",
   "engravedrecords.music_box.mode": "Modus: %s",
   "engravedrecords.music_box.mode.redstone_once": "Redstone – einmal abspielen",
   "engravedrecords.music_box.mode.redstone_loop": "Redstone – in Schleife",

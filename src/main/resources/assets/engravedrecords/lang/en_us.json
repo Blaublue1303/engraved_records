@@ -36,6 +36,7 @@
   "engravedrecords.upload.error.channels": "Unsupported channel count (%s). Allowed: mono or stereo.",
   "engravedrecords.upload.error.rate": "Unsupported sample rate (%s Hz).",
   "engravedrecords.upload.error.timeout": "Checking the file took too long.",
+  "engravedrecords.music_box.volume": "Volume: %s %%",
   "engravedrecords.music_box.mode": "Mode: %s",
   "engravedrecords.music_box.mode.redstone_once": "Redstone – play once",
   "engravedrecords.music_box.mode.redstone_loop": "Redstone – loop",
