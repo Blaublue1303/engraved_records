@@ -17,10 +17,10 @@ Minecraft-Mod fuer **NeoForge 1.21.1**: Brenne deine eigene Musik auf Schallplat
 ### Musikbox
 - Rechtsklick mit gravierter Platte: einlegen. Rechtsklick mit leerer Hand: herausnehmen.
 - Schleichen + Rechtsklick: Modus wechseln
-- Notenblock in der Hand + Schleichen + Rechtsklick: Lautstärke (10–100 %, Schritte von 10)
   - *Redstone – einmal*: Signal an → spielt einmal, Signal aus → stoppt
   - *Redstone – Schleife*: spielt in Schleife, solange ein Signal anliegt
   - *Immer*: spielt dauerhaft in Schleife
+- Notenblock in der Hand + Schleichen + Rechtsklick: Lautstärke (10–100 %, Schritte von 10)
 - Komparator: 15 waehrend sie spielt, 1 mit Platte, 0 ohne.
 - Spieler, die spaeter dazukommen, hoeren dieselbe Stelle im Lied.
 
