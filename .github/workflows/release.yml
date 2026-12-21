@@ -1,9 +1,9 @@
 name: Release
 
 # Automatisch: Bei jedem Push auf main wird mod_version aus gradle.properties gelesen.
-# Fehlt der Tag v<Version>, baut der Workflow das Jar, laedt es auf CurseForge hoch und legt
+# Fehlt der Tag v<Version>, baut der Workflow das Jar und legt
 # Tag plus GitHub-Release selbst an. Existiert der Tag schon, passiert nichts.
-# Voraussetzung: Repository-Secret CURSEFORGE_TOKEN.
+# CurseForge-Upload: zentral im Repo curseforge_upload (Workflow upload.yml), nicht hier.
 
 on:
   push:
@@ -37,10 +37,8 @@ jobs:
           java-version: 21
       - uses: gradle/actions/setup-gradle@v4
         if: steps.v.outputs.new == 'true'
-      - run: ./gradlew build publishMods
+      - run: ./gradlew build
         if: steps.v.outputs.new == 'true'
-        env:
-          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
       - name: Changelog-Abschnitt dieser Version
         if: steps.v.outputs.new == 'true'
         run: |
