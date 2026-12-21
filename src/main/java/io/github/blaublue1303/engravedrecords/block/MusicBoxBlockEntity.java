@@ -27,6 +27,7 @@ public class MusicBoxBlockEntity extends SyncedBlockEntity {
     private boolean powered;
     private boolean playing;
     private long startTime;
+    private int volume = MusicBoxVolume.DEFAULT;
 
     public MusicBoxBlockEntity(BlockPos pos, BlockState state) {
         this(ModContent.MUSIC_BOX_BE.get(), pos, state);
@@ -56,6 +57,18 @@ public class MusicBoxBlockEntity extends SyncedBlockEntity {
 
     public long getStartTime() {
         return startTime;
+    }
+
+    /** Lautstaerke in Prozent (10 bis 100). */
+    public int getVolume() {
+        return volume;
+    }
+
+    /** Eine Stufe lauter bzw. (nach 100) wieder bei 10 anfangen. Gibt den neuen Wert zurueck. */
+    public int cycleVolume() {
+        volume = MusicBoxVolume.next(volume);
+        changed();
+        return volume;
     }
 
     public int getComparatorOutput() {
@@ -220,6 +233,7 @@ public class MusicBoxBlockEntity extends SyncedBlockEntity {
         tag.putBoolean("Powered", powered);
         tag.putBoolean("Playing", playing);
         tag.putLong("StartTime", startTime);
+        tag.putInt("Volume", volume);
     }
 
     @Override
@@ -231,5 +245,6 @@ public class MusicBoxBlockEntity extends SyncedBlockEntity {
         powered = tag.getBoolean("Powered");
         playing = tag.getBoolean("Playing");
         startTime = tag.getLong("StartTime");
+        volume = tag.contains("Volume") ? MusicBoxVolume.clamp(tag.getInt("Volume")) : MusicBoxVolume.DEFAULT;
     }
 }

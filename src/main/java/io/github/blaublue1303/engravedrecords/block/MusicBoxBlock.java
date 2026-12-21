@@ -12,6 +12,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.core.Direction;
@@ -34,6 +35,7 @@ import org.jetbrains.annotations.Nullable;
 /**
  * Musikbox. Rechtsklick mit gravierter Platte: einlegen. Rechtsklick mit leerer Hand: Platte heraus.
  * Schleichen + Rechtsklick: Modus wechseln (Redstone einmal / Redstone Schleife / immer).
+ * Notenblock in der Hand + Schleichen + Rechtsklick: Lautstaerke (10 bis 100 %, Schritte von 10).
  */
 public class MusicBoxBlock extends BaseEntityBlock {
     public static final MapCodec<MusicBoxBlock> CODEC = simpleCodec(MusicBoxBlock::new);
@@ -107,6 +109,15 @@ public class MusicBoxBlock extends BaseEntityBlock {
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
                                               Player player, InteractionHand hand, BlockHitResult hit) {
+        if (stack.is(Items.NOTE_BLOCK) && player.isShiftKeyDown() && level.getBlockEntity(pos) instanceof MusicBoxBlockEntity volumeBox) {
+            // Notenblock in der Hand + Schleichen + Rechtsklick: Lautstaerke eine Stufe weiter
+            if (!level.isClientSide) {
+                int percent = volumeBox.cycleVolume();
+                player.displayClientMessage(Component.translatable("engravedrecords.music_box.volume", percent), true);
+                level.playSound(null, pos, SoundEvents.UI_BUTTON_CLICK.value(), SoundSource.BLOCKS, 0.5F, 1.2F);
+            }
+            return ItemInteractionResult.sidedSuccess(level.isClientSide);
+        }
         if (!stack.is(ModContent.ENGRAVED_RECORD.get()) || player.isShiftKeyDown()) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }

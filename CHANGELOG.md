@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.3.0]
+
+Made with the help of AI (Claude by Anthropic).
+
+**Music box volume**
+- Music box and theme music box have a volume from 10 % to 100 % in steps of 10 %. New boxes start at 100 %.
+- Change it: hold a note block, sneak and right-click the box. The new value appears above the hotbar. Each click goes one step up; after 100 % it starts again at 10 %.
+- The value is saved with the box and sent to every player. Changes apply while a song is playing.
+- The theme music box multiplies the volume of its areas by this value (area volume × box volume).
+- Sneak + right-click with an empty hand still changes the mode, and with a record inside it still ejects it. Sneak + right-click with a note block in hand now sets the volume, not the mode or eject.
+
 ## [0.2.1]
 
 Made with the help of AI (Claude by Anthropic).

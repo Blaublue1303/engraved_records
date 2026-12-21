@@ -54,6 +54,11 @@ public class RecordSoundInstance extends AbstractSoundInstance {
         this.attenuation = Attenuation.LINEAR;
     }
 
+    /** Lautstaerke in Prozent als Faktor 0..1 (Basis ist 1.0, siehe Konstruktor). Wirkt auch waehrend des Abspielens. */
+    public void setVolumeScale(float scale) {
+        this.volume = Math.max(0F, Math.min(1F, scale));
+    }
+
     @Override
     public WeighedSoundEvents resolve(SoundManager manager) {
         // Kein Eintrag in sounds.json: Sound direkt hier anlegen, als Stream.
