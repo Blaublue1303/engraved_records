@@ -39,6 +39,11 @@ public class RecordEngraverBlockEntity extends SyncedBlockEntity {
         return record.is(ModContent.BLANK_RECORD.get());
     }
 
+    /** Komparator: 0 leer, 1 leere Platte, 15 gravierte Platte. */
+    public int getComparatorOutput() {
+        return record.isEmpty() ? 0 : hasBlankRecord() ? 1 : 15;
+    }
+
     public boolean isBusy() {
         return busyBy != null;
     }
@@ -104,6 +109,9 @@ public class RecordEngraverBlockEntity extends SyncedBlockEntity {
     public void setRecord(ItemStack stack) {
         this.record = stack;
         updateBlockState();
+        if (level != null && !level.isClientSide) {
+            level.updateNeighbourForOutputSignal(worldPosition, getBlockState().getBlock());
+        }
         sync();
     }
 

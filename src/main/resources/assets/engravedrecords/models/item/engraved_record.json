@@ -1,6 +1,7 @@
 {
  "parent": "minecraft:item/generated",
  "textures": {
-  "layer0": "engravedrecords:item/engraved_record"
+  "layer0": "engravedrecords:item/engraved_record",
+  "layer1": "engravedrecords:item/engraved_record_label"
  }
 }

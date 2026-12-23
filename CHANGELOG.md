@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.4.0]
+
+Made with the help of AI (Claude by Anthropic).
+
+**Copy records**
+- Engraved record + blank record in a crafting grid gives a copy. The original stays in the grid (like copying a written book). Title, author, custom name and label colour are copied.
+
+**Coloured labels**
+- Craft an engraved record with any dye to colour its label, so you can tell your records apart (on the item; the disc spinning inside a block keeps the gold label). Several dyes mix like on leather armour.
+
+**Automation**
+- Hoppers, and other mods' item pipes that use the standard NeoForge item interface, work with all four blocks.
+- Music box and theme music box: an engraved record can be inserted. It can only be taken out again after it has played through once in "Redstone, once" mode. A hopper above and one below make an automatic record changer. In the loop modes the record stays in.
+- Record engraver and microphone: blank records go in, engraved records come out. Comparator output: 1 with a blank record, 15 with an engraved one.
+- Note: a hopper that already sits below one of these blocks now takes finished records out.
+
 ## [0.3.0]
 
 Made with the help of AI (Claude by Anthropic).

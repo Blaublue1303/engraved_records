@@ -156,6 +156,16 @@ public class RecordEngraverBlock extends BaseEntityBlock {
     }
 
     @Override
+    protected boolean hasAnalogOutputSignal(BlockState state) {
+        return true;
+    }
+
+    @Override
+    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
+        return level.getBlockEntity(pos) instanceof RecordEngraverBlockEntity be ? be.getComparatorOutput() : 0;
+    }
+
+    @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
         if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof RecordEngraverBlockEntity be) {
             Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), be.getRecord());

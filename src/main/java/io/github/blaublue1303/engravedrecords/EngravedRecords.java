@@ -1,6 +1,7 @@
 package io.github.blaublue1303.engravedrecords;
 
 import com.mojang.logging.LogUtils;
+import io.github.blaublue1303.engravedrecords.compat.automation.Automation;
 import io.github.blaublue1303.engravedrecords.network.ModNetwork;
 import io.github.blaublue1303.engravedrecords.server.RecordingManager;
 import io.github.blaublue1303.engravedrecords.server.TrackSender;
@@ -39,6 +40,7 @@ import java.util.List;
  *   <li>{@code storage}: Ablage der gepruefen Lieder im Weltordner</li>
  *   <li>{@code server}: Upload-Sitzungen und Verteilen der Lieder an die Spieler</li>
  *   <li>{@code client}: Download-Cache, Abspielen, Graveur-Bildschirm</li>
+ *   <li>{@code compat.automation}: Trichter und Item-Rohre</li>
  *   <li>{@code compat.voicechat}: Mikrofon-Aufnahmen ueber Simple Voice Chat (optional)</li>
  *   <li>{@code mixin}: Anbindung an den normalen Plattenspieler</li>
  * </ul>
@@ -51,6 +53,7 @@ public final class EngravedRecords {
     public EngravedRecords(IEventBus modEventBus, ModContainer container) {
         ModContent.register(modEventBus);
         modEventBus.addListener(ModNetwork::register);
+        modEventBus.addListener(Automation::register);
         modEventBus.addListener(EngravedRecords::addToCreativeTabs);
         container.registerConfig(ModConfig.Type.SERVER, Config.SPEC);
         container.registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC);

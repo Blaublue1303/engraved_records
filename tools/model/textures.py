@@ -349,4 +349,15 @@ if __name__ == '__main__':
     save(lamp(True, 12), B, 'lamp_on.png'); mcmeta(2, B, 'lamp_on.png', interpolate=True)
     I = 'item'
     save(item_disc(GOLD), I, 'engraved_record.png')
+    # Etikett als eigene Graustufen-Ebene, damit man es faerben kann (RecordColors)
+    disc_img = item_disc(GOLD).convert('RGBA')
+    label = Image.new('RGBA', disc_img.size, (0, 0, 0, 0))
+    for y in range(disc_img.height):
+        for x in range(disc_img.width):
+            c = disc_img.getpixel((x, y))[:3]
+            if c == (214, 170, 60):
+                label.putpixel((x, y), (255, 255, 255, 255))
+            elif c == (166, 132, 46):
+                label.putpixel((x, y), (198, 198, 198, 255))
+    save(label, I, 'engraved_record_label.png')
     save(item_disc(None, blank=True), I, 'blank_record.png')
