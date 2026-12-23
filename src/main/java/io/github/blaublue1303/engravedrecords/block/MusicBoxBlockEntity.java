@@ -27,6 +27,8 @@ public class MusicBoxBlockEntity extends SyncedBlockEntity {
     private boolean powered;
     private boolean playing;
     private long startTime;
+    /** Lied im Modus "Redstone, einmal" zu Ende gespielt: ab dann darf ein Trichter die Platte holen. */
+    private boolean finished;
     private int volume = MusicBoxVolume.DEFAULT;
 
     public MusicBoxBlockEntity(BlockPos pos, BlockState state) {
@@ -71,6 +73,10 @@ public class MusicBoxBlockEntity extends SyncedBlockEntity {
         return volume;
     }
 
+    public boolean isFinished() {
+        return finished && !playing;
+    }
+
     public int getComparatorOutput() {
         return playing ? 15 : record.isEmpty() ? 0 : 1;
     }
@@ -78,6 +84,7 @@ public class MusicBoxBlockEntity extends SyncedBlockEntity {
     // ------------------------------------------------------------------ Aktionen (Server)
     public void insert(ItemStack stack) {
         this.record = stack;
+        finished = false;
         if (mode == MusicBoxMode.ALWAYS || (mode.usesRedstone() && powered)) {
             start();
         }
@@ -88,12 +95,14 @@ public class MusicBoxBlockEntity extends SyncedBlockEntity {
         ItemStack out = record;
         record = ItemStack.EMPTY;
         playing = false;
+        finished = false;
         changed();
         return out;
     }
 
     public MusicBoxMode cycleMode() {
         mode = mode.next();
+        finished = false;
         if (mode == MusicBoxMode.ALWAYS) {
             if (!playing) {
                 start();
@@ -123,6 +132,7 @@ public class MusicBoxBlockEntity extends SyncedBlockEntity {
     }
 
     private void start() {
+        finished = false;
         if (getTrack() != null && level != null) {
             playing = true;
             startTime = level.getGameTime();
@@ -148,6 +158,7 @@ public class MusicBoxBlockEntity extends SyncedBlockEntity {
         TrackInfo track = be.getTrack();
         if (track == null || level.getGameTime() - be.startTime >= track.durationTicks() + 10) {
             be.playing = false;
+            be.finished = track != null;
             be.changed();
         }
     }
@@ -233,6 +244,7 @@ public class MusicBoxBlockEntity extends SyncedBlockEntity {
         tag.putBoolean("Powered", powered);
         tag.putBoolean("Playing", playing);
         tag.putLong("StartTime", startTime);
+        tag.putBoolean("Finished", finished);
         tag.putInt("Volume", volume);
     }
 
@@ -245,6 +257,7 @@ public class MusicBoxBlockEntity extends SyncedBlockEntity {
         powered = tag.getBoolean("Powered");
         playing = tag.getBoolean("Playing");
         startTime = tag.getLong("StartTime");
+        finished = tag.getBoolean("Finished");
         volume = tag.contains("Volume") ? MusicBoxVolume.clamp(tag.getInt("Volume")) : MusicBoxVolume.DEFAULT;
     }
 }

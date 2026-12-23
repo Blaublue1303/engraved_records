@@ -9,6 +9,7 @@ import io.github.blaublue1303.engravedrecords.block.RecordEngraverBlockEntity;
 import io.github.blaublue1303.engravedrecords.block.ThemeMusicBoxBlock;
 import io.github.blaublue1303.engravedrecords.block.ThemeMusicBoxBlockEntity;
 import io.github.blaublue1303.engravedrecords.item.EngravedRecordItem;
+import io.github.blaublue1303.engravedrecords.item.RecordCopyRecipe;
 import io.github.blaublue1303.engravedrecords.item.TrackInfo;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
@@ -18,6 +19,8 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.JukeboxSong;
 import net.minecraft.world.item.Rarity;
+import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -91,6 +94,14 @@ public final class ModContent {
     public static final DeferredItem<BlockItem> THEME_MUSIC_BOX_ITEM = ITEMS.registerSimpleBlockItem(THEME_MUSIC_BOX);
     public static final DeferredItem<BlockItem> MICROPHONE_ITEM = ITEMS.registerSimpleBlockItem(MICROPHONE);
 
+    // ------------------------------------------------------------------ Rezepte
+    public static final DeferredRegister<RecipeSerializer<?>> RECIPE_SERIALIZERS =
+            DeferredRegister.create(Registries.RECIPE_SERIALIZER, MOD_ID);
+
+    /** Gravierte Platte + leere Platte = Kopie (data/engravedrecords/recipe/record_copy.json). */
+    public static final Supplier<RecipeSerializer<RecordCopyRecipe>> RECORD_COPY =
+            RECIPE_SERIALIZERS.register("record_copy", () -> new SimpleCraftingRecipeSerializer<>(RecordCopyRecipe::new));
+
     // ------------------------------------------------------------------ Block-Entities
     public static final Supplier<BlockEntityType<RecordEngraverBlockEntity>> RECORD_ENGRAVER_BE =
             BLOCK_ENTITIES.register("record_engraver", () -> BlockEntityType.Builder
@@ -117,5 +128,6 @@ public final class ModContent {
         BLOCK_ENTITIES.register(bus);
         COMPONENTS.register(bus);
         SOUNDS.register(bus);
+        RECIPE_SERIALIZERS.register(bus);
     }
 }

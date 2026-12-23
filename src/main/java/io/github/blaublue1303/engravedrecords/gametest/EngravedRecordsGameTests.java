@@ -244,4 +244,98 @@ public final class EngravedRecordsGameTests {
                 "Gravierte Platte fehlt im Tag c:music_discs");
         helper.succeed();
     }
+
+    /** Gravierte + leere Platte ergibt eine Kopie, die Vorlage bleibt liegen. */
+    @GameTest(template = EMPTY)
+    public static void recordsCanBeCopied(GameTestHelper helper) {
+        ItemStack original = record(100);
+        ItemStack blank = new ItemStack(ModContent.BLANK_RECORD.get());
+        net.minecraft.world.item.crafting.CraftingInput input =
+                net.minecraft.world.item.crafting.CraftingInput.of(2, 1, java.util.List.of(original, blank));
+        var recipe = helper.getLevel().getRecipeManager().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING,
+                input, helper.getLevel());
+        helper.assertTrue(recipe.isPresent(), "Kopier-Rezept fehlt");
+        ItemStack copy = recipe.get().value().assemble(input, helper.getLevel().registryAccess());
+        helper.assertTrue(ItemStack.isSameItemSameComponents(copy, original) && copy.getCount() == 1, "Kopie stimmt nicht: " + copy);
+        helper.assertTrue(ItemStack.isSameItemSameComponents(recipe.get().value().getRemainingItems(input).get(0), original),
+                "Vorlage geht verloren");
+        helper.assertTrue(helper.getLevel().getRecipeManager().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING,
+                net.minecraft.world.item.crafting.CraftingInput.of(3, 1, java.util.List.of(original, blank, blank.copy())),
+                helper.getLevel()).isEmpty(), "Zwei leere Platten duerfen kein Rezept sein");
+        helper.succeed();
+    }
+
+    /** Farbstoff faerbt das Etikett (Vanilla-Faerberezept ueber das Tag minecraft:dyeable), das Lied bleibt. */
+    @GameTest(template = EMPTY)
+    public static void recordLabelsCanBeDyed(GameTestHelper helper) {
+        net.minecraft.world.item.crafting.CraftingInput input = net.minecraft.world.item.crafting.CraftingInput.of(2, 1,
+                java.util.List.of(record(100), new ItemStack(net.minecraft.world.item.Items.RED_DYE)));
+        var recipe = helper.getLevel().getRecipeManager().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING,
+                input, helper.getLevel());
+        helper.assertTrue(recipe.isPresent(), "Faerben geht nicht");
+        ItemStack dyed = recipe.get().value().assemble(input, helper.getLevel().registryAccess());
+        helper.assertTrue(dyed.has(net.minecraft.core.component.DataComponents.DYED_COLOR) && TrackInfo.of(dyed) != null,
+                "Farbe oder Lied fehlt: " + dyed);
+        helper.succeed();
+    }
+
+    /**
+     * Echte Trichter als Plattenwechsler: oben fuellt einer die Musikbox, unten holt einer die Platte
+     * erst ab, wenn das Lied zu Ende ist; dann kommt die naechste dran.
+     */
+    @GameTest(template = EMPTY, timeoutTicks = 300)
+    public static void hoppersChangeRecords(GameTestHelper helper) {
+        BlockPos bottom = new BlockPos(1, 1, 1);
+        BlockPos pos = bottom.above();
+        BlockPos top = pos.above();
+        helper.setBlock(bottom, Blocks.HOPPER);
+        helper.setBlock(pos, ModContent.MUSIC_BOX.get());
+        helper.setBlock(pos.east(), Blocks.REDSTONE_BLOCK);
+        helper.setBlock(top, Blocks.HOPPER);
+        if (!(helper.getBlockEntity(pos) instanceof MusicBoxBlockEntity box)
+                || !(helper.getBlockEntity(top) instanceof net.minecraft.world.level.block.entity.HopperBlockEntity in)
+                || !(helper.getBlockEntity(bottom) instanceof net.minecraft.world.level.block.entity.HopperBlockEntity out)) {
+            helper.fail("Aufbau fehlt");
+            return;
+        }
+        in.setItem(0, record(40));
+        in.setItem(1, record(60));
+        helper.runAfterDelay(20, () -> {
+            helper.assertTrue(box.isPlaying(), "Trichter hat keine Platte eingelegt oder sie spielt nicht");
+            helper.assertTrue(out.isEmpty(), "Platte wurde waehrend des Lieds herausgezogen");
+        });
+        helper.runAfterDelay(250, () -> {
+            helper.assertTrue(in.isEmpty() && box.getRecord().isEmpty(), "Platten sind nicht durchgelaufen");
+            helper.assertTrue(out.countItem(ModContent.ENGRAVED_RECORD.get()) == 2, "Unten fehlen Platten");
+            helper.succeed();
+        });
+    }
+
+    /** Trichter legt leere Platten in den Graveur, holt sie aber erst graviert wieder ab. */
+    @GameTest(template = EMPTY, timeoutTicks = 200)
+    public static void hoppersFeedEngraver(GameTestHelper helper) {
+        BlockPos bottom = new BlockPos(1, 1, 1);
+        BlockPos pos = bottom.above();
+        BlockPos top = pos.above();
+        helper.setBlock(bottom, Blocks.HOPPER);
+        helper.setBlock(pos, ModContent.RECORD_ENGRAVER.get());
+        helper.setBlock(top, Blocks.HOPPER);
+        if (!(helper.getBlockEntity(pos) instanceof io.github.blaublue1303.engravedrecords.block.RecordEngraverBlockEntity engraver)
+                || !(helper.getBlockEntity(top) instanceof net.minecraft.world.level.block.entity.HopperBlockEntity in)
+                || !(helper.getBlockEntity(bottom) instanceof net.minecraft.world.level.block.entity.HopperBlockEntity out)) {
+            helper.fail("Aufbau fehlt");
+            return;
+        }
+        in.setItem(0, new ItemStack(ModContent.BLANK_RECORD.get(), 2));
+        helper.runAfterDelay(30, () -> {
+            helper.assertTrue(engraver.hasBlankRecord() && engraver.getComparatorOutput() == 1, "Leere Platte fehlt");
+            helper.assertTrue(out.isEmpty(), "Leere Platte wurde wieder herausgezogen");
+            engraver.engrave(new TrackInfo(FAKE_ID, "Test", "Tester", 40));
+        });
+        helper.runAfterDelay(80, () -> {
+            helper.assertTrue(out.countItem(ModContent.ENGRAVED_RECORD.get()) == 1, "Gravierte Platte nicht abgeholt");
+            helper.assertTrue(engraver.hasBlankRecord() && in.isEmpty(), "Naechste leere Platte fehlt");
+            helper.succeed();
+        });
+    }
 }

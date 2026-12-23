@@ -24,6 +24,15 @@ Minecraft-Mod fuer **NeoForge 1.21.1**: Brenne deine eigene Musik auf Schallplat
 - Komparator: 15 waehrend sie spielt, 1 mit Platte, 0 ohne.
 - Spieler, die spaeter dazukommen, hoeren dieselbe Stelle im Lied.
 
+### Platten kopieren und faerben
+- **Kopieren:** gravierte Platte + leere Platte ins Craftingfeld. Du bekommst eine Kopie, die Vorlage bleibt liegen.
+- **Faerben:** gravierte Platte + Farbstoff faerbt das Etikett (am Item; die Platte, die im Block liegt, bleibt golden).
+
+### Automatisierung (Trichter und Item-Rohre)
+- Musikbox / Themen-Musikbox: nehmen eine gravierte Platte an. Heraus geht sie erst, wenn sie im Modus
+  *Redstone – einmal* zu Ende gespielt hat. Trichter oben + Trichter unten = automatischer Plattenwechsler.
+- Graveur / Mikrofon: leere Platte hinein, gravierte heraus. Komparator: 1 = leer, 15 = graviert.
+
 ### Themen-Musikbox
 - Craften: Musikbox + leere Karte.
 - Rechtsklick mit **ausgefuellter Karte**: Karte einlegen. Rechtsklick mit gravierter Platte: Platte einlegen.
@@ -82,8 +91,9 @@ Die beweglichen Teile zeichnet ein BlockEntityRenderer (keine zusaetzliche Bibli
 Das Jar liegt danach in `build/libs/`. GitHub Actions baut bei jedem Push automatisch
 (`.github/workflows/build.yml`) und fuehrt die Tests aus.
 
-Veroeffentlichen: Version in `gradle.properties` und `CHANGELOG.md` eintragen, Tag `v<Version>` pushen (z. B. `v0.2.0`)
-→ `.github/workflows/release.yml` (braucht Secret `CURSEFORGE_TOKEN` und `curseforge_project_id`).
+Veroeffentlichen: Version in `gradle.properties` und `CHANGELOG.md` eintragen und nach `main` mergen.
+`.github/workflows/release.yml` legt Tag und GitHub-Release an. Der CurseForge-Upload laeuft zentral ueber das Repo
+`curseforge_upload`.
 
 ## Lizenz
 

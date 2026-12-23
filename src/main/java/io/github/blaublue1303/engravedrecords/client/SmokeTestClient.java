@@ -272,7 +272,17 @@ public final class SmokeTestClient {
             box.insert(record.copy());
         }
         // Fuer den Screenshot: Platte in die Hand
-        level.players().forEach(p -> p.getInventory().setItem(p.getInventory().selected, record.copy()));
+        level.players().forEach(p -> {
+            p.getInventory().setItem(p.getInventory().selected, record.copy());
+            // Gefaerbte Etiketten (rot, blau, gruen) daneben
+            int[] colors = {0xB02E26, 0x3C44AA, 0x5E7C16};
+            for (int i = 0; i < colors.length; i++) {
+                ItemStack dyed = record.copy();
+                dyed.set(net.minecraft.core.component.DataComponents.DYED_COLOR,
+                        new net.minecraft.world.item.component.DyedItemColor(colors[i], true));
+                p.getInventory().setItem((p.getInventory().selected + 1 + i) % 9, dyed);
+            }
+        });
     }
 
     /** Tick, an dem das Bild der Themen-Musikbox gemacht wurde (-1 = noch nicht). */
