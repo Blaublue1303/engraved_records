@@ -29,7 +29,7 @@ public class MicrophoneRenderer implements BlockEntityRenderer<MicrophoneBlockEn
             pose.translate(PLATTER_X / 16F, RECORD_Y / 16F, PLATTER_Z / 16F);
             pose.scale(RECORD_SCALE, 1F, RECORD_SCALE);
             pose.translate(-0.5F, 0, -0.5F);
-            Parts.draw(pose, buffers, state, Parts.recordModel(record), light, overlay);
+            Parts.drawRecord(pose, buffers, state, record, light, overlay);
         }
         pose.popPose();
     }

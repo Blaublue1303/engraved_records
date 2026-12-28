@@ -73,5 +73,6 @@
   "engravedrecords.command.id_too_short": "Give at least the first %s characters of the song ID.",
   "engravedrecords.command.not_found": "No song with ID %s.",
   "engravedrecords.command.ambiguous": "Several songs start with %s, give more characters.",
-  "engravedrecords.command.deleted": "Deleted \"%s\" (%s). Records with this song are silent now."
+  "engravedrecords.command.deleted": "Deleted \"%s\" (%s). Records with this song are silent now.",
+  "engravedrecords.command.given": "Gave a record with \"%s\" to %s"
 }

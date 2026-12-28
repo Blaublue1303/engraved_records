@@ -10,6 +10,8 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.component.DyedItemColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -29,21 +31,17 @@ public final class Parts {
     public static final ModelResourceLocation TONEARM = part("tonearm");
     public static final ModelResourceLocation GLOBE = part("globe");
     public static final ModelResourceLocation RECORD = part("record_disc");
+    public static final ModelResourceLocation RECORD_DYED = part("record_disc_dyed");
     public static final ModelResourceLocation RECORD_BLANK = part("record_disc_blank");
     public static final ModelResourceLocation ENGRAVER_PLATTER = part("record_engraver_platter");
     public static final ModelResourceLocation ENGRAVER_CARRIAGE = part("record_engraver_carriage");
     public static final ModelResourceLocation MIC_PLATTER = part("microphone_platter");
 
     public static final List<ModelResourceLocation> ALL = List.of(MUSIC_BOX_PLATTER, THEME_PLATTER, TONEARM, GLOBE,
-            RECORD, RECORD_BLANK, ENGRAVER_PLATTER, ENGRAVER_CARRIAGE, MIC_PLATTER);
+            RECORD, RECORD_DYED, RECORD_BLANK, ENGRAVER_PLATTER, ENGRAVER_CARRIAGE, MIC_PLATTER);
 
     private static ModelResourceLocation part(String name) {
         return ModelResourceLocation.standalone(EngravedRecords.id("block/" + name));
-    }
-
-    /** Platten-Modell passend zur Platte (leer = grau, graviert = schwarz mit goldenem Etikett). */
-    public static ModelResourceLocation recordModel(ItemStack stack) {
-        return stack.is(ModContent.BLANK_RECORD.get()) ? RECORD_BLANK : RECORD;
     }
 
     /** Dreht wie der Blockstate (Front nach Norden = 0 Grad, Osten = 90 Grad, ...). */
@@ -66,8 +64,24 @@ public final class Parts {
 
     public static void draw(PoseStack pose, MultiBufferSource buffers, BlockState state, ModelResourceLocation id,
                             int light, int overlay) {
+        draw(pose, buffers, state, id, light, overlay, 0xFFFFFF);
+    }
+
+    /** Zeichnet die Platte: leer = grau, graviert = schwarz mit goldenem oder gefaerbtem Etikett. */
+    public static void drawRecord(PoseStack pose, MultiBufferSource buffers, BlockState state, ItemStack record,
+                                  int light, int overlay) {
+        DyedItemColor dye = record.get(DataComponents.DYED_COLOR);
+        ModelResourceLocation id = record.is(ModContent.BLANK_RECORD.get()) ? RECORD_BLANK
+                : dye != null ? RECORD_DYED : RECORD;
+        draw(pose, buffers, state, id, light, overlay, dye != null ? dye.rgb() : 0xFFFFFF);
+    }
+
+    /** {@code tint} faerbt nur Flaechen mit tintindex (das Etikett). */
+    private static void draw(PoseStack pose, MultiBufferSource buffers, BlockState state, ModelResourceLocation id,
+                             int light, int overlay, int tint) {
         BakedModel model = Minecraft.getInstance().getModelManager().getModel(id);
         Minecraft.getInstance().getBlockRenderer().getModelRenderer().renderModel(pose.last(),
-                buffers.getBuffer(RenderType.cutout()), state, model, 1F, 1F, 1F, light, overlay);
+                buffers.getBuffer(RenderType.cutout()), state, model,
+                (tint >> 16 & 255) / 255F, (tint >> 8 & 255) / 255F, (tint & 255) / 255F, light, overlay);
     }
 }

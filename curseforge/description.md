@@ -13,7 +13,8 @@
 - **Works in the vanilla Jukebox**, including hoppers and comparators.
 - **Music Box** (a gramophone with a brass horn) with three modes: *Redstone, once*, *Redstone, loop* and *Always loop*. Players who join later hear the same spot in the song.
 - **Copy your records.** Engraved record + blank record = a copy; the original stays in the crafting grid.
-- **Coloured labels.** Craft a record with any dye to tell your songs apart.
+- **Coloured labels.** Craft a record with any dye to tell your songs apart; the colour also shows on the record inside the blocks.
+- **Lost a record?** Admins can get a stored song back with `/engravedrecords give`.
 - **Automation.** Hoppers and item pipes work with all blocks. A hopper above and below a music box makes an automatic record changer ("Redstone, once" mode).
 - **Theme Music Box.** Insert a filled map and **draw areas on it** (up to 16). Inside an area the music is equally loud everywhere, each area has its own volume, and the sound fades out smoothly over 6 blocks at the edge. Perfect for town, base or boss-room themes.
 - **Microphone** (optional, needs [Simple Voice Chat](https://www.curseforge.com/minecraft/mc-mods/simple-voice-chat)). Put a blank record in, right-click and sing, talk or play music over voice chat. Right-click again and the recording is engraved onto the record (up to 5 minutes, configurable, full 48 kHz quality).

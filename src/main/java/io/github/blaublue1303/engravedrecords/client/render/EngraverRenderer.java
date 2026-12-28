@@ -31,7 +31,7 @@ public class EngraverRenderer implements BlockEntityRenderer<RecordEngraverBlock
         ItemStack record = engraver.getRecord();
         if (!record.isEmpty()) {
             pose.translate((PLATTER_X - 8F) / 16F, RECORD_Y / 16F, (PLATTER_Z - 8F) / 16F);
-            Parts.draw(pose, buffers, state, Parts.recordModel(record), light, overlay);
+            Parts.drawRecord(pose, buffers, state, record, light, overlay);
         }
         pose.popPose();
 

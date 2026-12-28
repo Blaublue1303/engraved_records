@@ -334,6 +334,10 @@ def all_models():
     b["music_box_platter"] = model(platter('#platter'), GRAMO_TEX)
     b["tonearm"] = model(tonearm(), GRAMO_TEX)
     b["record_disc"] = model(record_disc(), REC_TEX)
+    # gefaerbtes Etikett: zusaetzliche, einfaerbbare Flaeche knapp ueber der Platte
+    label = {"name": "record_label", "from": [3, 0.51, 3], "to": [13, 0.51, 13],
+             "faces": {"up": {"texture": "#label", "uv": [0, 0, 16, 16], "tintindex": 0}}}
+    b["record_disc_dyed"] = model(record_disc() + [label], dict(REC_TEX, label=T("record_label")))
     b["record_disc_blank"] = model(record_disc(), {"particle": T("record_blank_side"), "record": T("record_blank_top"),
                                                    "record_side": T("record_blank_side")})
     i["music_box"] = model(cabinet('#front') + tonearm_base() + horn() + platter('#platter') + tonearm(), GRAMO_TEX, BLOCK_DISPLAY_TALL)

@@ -127,7 +127,9 @@ public class MusicBoxBlock extends BaseEntityBlock {
         if (!level.isClientSide) {
             be.insert(stack.consumeAndReturn(1, player));
             level.playSound(null, pos, SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.BLOCKS, 1.0F, 1.0F);
-            if (be.getMode().usesRedstone() && !be.isPlaying()) {
+            if (be.isPlaying() && be.getTrack() != null) {
+                player.displayClientMessage(Component.translatable("record.nowPlaying", be.getTrack().displayTitle()), true);
+            } else if (be.getMode().usesRedstone()) {
                 player.displayClientMessage(Component.translatable("engravedrecords.music_box.needs_redstone"), true);
             }
         }

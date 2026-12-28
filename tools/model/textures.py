@@ -333,6 +333,19 @@ if __name__ == '__main__':
     save(platter(hexc('7a1e22')), B, 'platter_red.png')
     save(platter(hexc('1f5a3e')), B, 'platter_green.png')
     save(record(GOLD, n=64), B, 'record_top.png')
+    # Graustufen-Etikett zum Faerben (RecordColors / Parts)
+    top = record(GOLD, n=64).convert('RGBA')
+    label = Image.new('RGBA', top.size, (0, 0, 0, 0))
+    for y in range(64):
+        for x in range(64):
+            r = math.hypot(x - 31.5, y - 31.5) / 32
+            p = top.getpixel((x, y))
+            if p[3] and r < 0.34 and p[:3] == (245, 235, 200):
+                label.putpixel((x, y), (255, 255, 255, 255))
+            elif p[3] and 0.07 <= r < 0.34:
+                g = min(255, round(p[0] / GOLD[0] * 255 / 1.15))
+                label.putpixel((x, y), (g, g, g, 255))
+    save(label, B, 'record_label.png')
     save(record_side(), B, 'record_side.png')
     save(record(None, n=64, blank=True), B, 'record_blank_top.png')
     save(blank_side(), B, 'record_blank_side.png')
