@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.5.0]
+
+Made with the help of AI (Claude by Anthropic).
+
+- A dyed label is now visible on the record inside the music box, theme music box, record engraver and microphone, not only on the item.
+- The crafting recipes now unlock in the recipe book (they did not appear there before).
+- New admin command `/engravedrecords give <id> [player]`: makes a new record of a stored song, for example when the only one was lost.
+- Putting a record into a music box shows "Now Playing" with its title when it starts.
+
 ## [0.4.0]
 
 Made with the help of AI (Claude by Anthropic).

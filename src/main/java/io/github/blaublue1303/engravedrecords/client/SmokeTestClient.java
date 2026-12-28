@@ -269,7 +269,11 @@ public final class SmokeTestClient {
             jukebox.setTheItem(record.copy());
         }
         if (level.getBlockEntity(musicBoxPos) instanceof MusicBoxBlockEntity box) {
-            box.insert(record.copy());
+            // Rotes Etikett: muss auch auf der Platte im Block zu sehen sein
+            ItemStack red = record.copy();
+            red.set(net.minecraft.core.component.DataComponents.DYED_COLOR,
+                    new net.minecraft.world.item.component.DyedItemColor(0xB02E26, true));
+            box.insert(red);
         }
         // Fuer den Screenshot: Platte in die Hand
         level.players().forEach(p -> {

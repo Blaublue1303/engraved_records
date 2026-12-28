@@ -73,5 +73,6 @@
   "engravedrecords.command.id_too_short": "Gib mindestens die ersten %s Zeichen der Lied-ID an.",
   "engravedrecords.command.not_found": "Kein Lied mit der ID %s.",
   "engravedrecords.command.ambiguous": "Mehrere Lieder beginnen mit %s, gib mehr Zeichen an.",
-  "engravedrecords.command.deleted": "„%s“ gelöscht (%s). Platten mit diesem Lied bleiben jetzt stumm."
+  "engravedrecords.command.deleted": "„%s“ gelöscht (%s). Platten mit diesem Lied bleiben jetzt stumm.",
+  "engravedrecords.command.given": "Platte mit \"%s\" an %s gegeben"
 }

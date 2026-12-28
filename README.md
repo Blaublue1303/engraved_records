@@ -26,7 +26,8 @@ Minecraft-Mod fuer **NeoForge 1.21.1**: Brenne deine eigene Musik auf Schallplat
 
 ### Platten kopieren und faerben
 - **Kopieren:** gravierte Platte + leere Platte ins Craftingfeld. Du bekommst eine Kopie, die Vorlage bleibt liegen.
-- **Faerben:** gravierte Platte + Farbstoff faerbt das Etikett (am Item; die Platte, die im Block liegt, bleibt golden).
+- **Faerben:** gravierte Platte + Farbstoff faerbt das Etikett (am Item und auf der Platte im Block).
+- **Verlorene Platte:** Admins holen sie mit `/engravedrecords give <id>` zurueck (IDs: `/engravedrecords tracks`).
 
 ### Automatisierung (Trichter und Item-Rohre)
 - Musikbox / Themen-Musikbox: nehmen eine gravierte Platte an. Heraus geht sie erst, wenn sie im Modus

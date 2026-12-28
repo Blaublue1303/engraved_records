@@ -338,4 +338,40 @@ public final class EngravedRecordsGameTests {
             helper.succeed();
         });
     }
+
+    /** Ohne diese Fortschritte erscheinen die Rezepte nie im Rezeptbuch. */
+    @GameTest(template = EMPTY)
+    public static void recipesUnlockInRecipeBook(GameTestHelper helper) {
+        for (String name : new String[]{"blank_record", "record_engraver", "music_box", "theme_music_box", "microphone"}) {
+            helper.assertTrue(helper.getLevel().getServer().getAdvancements().get(EngravedRecords.id("recipes/" + name)) != null,
+                    "Rezept-Freischaltung fehlt: " + name);
+            helper.assertTrue(helper.getLevel().getRecipeManager().byKey(EngravedRecords.id(name)).isPresent(),
+                    "Rezept fehlt: " + name);
+        }
+        helper.succeed();
+    }
+
+    /** /engravedrecords give stellt eine verlorene Platte aus dem Speicher wieder her. */
+    @GameTest(template = EMPTY, timeoutTicks = 200)
+    public static void commandGivesStoredRecord(GameTestHelper helper) throws java.io.IOException {
+        // 1 Sekunde Stille als WAV (8 kHz, 16 Bit, mono)
+        java.nio.ByteBuffer wav = java.nio.ByteBuffer.allocate(44 + 16000).order(java.nio.ByteOrder.LITTLE_ENDIAN);
+        wav.put("RIFF".getBytes()).putInt(36 + 16000).put("WAVEfmt ".getBytes()).putInt(16).putShort((short) 1)
+                .putShort((short) 1).putInt(8000).putInt(16000).putShort((short) 2).putShort((short) 16)
+                .put("data".getBytes()).putInt(16000);
+        String id = TrackStorage.store(wav.array(), java.util.UUID.randomUUID(), "Tester", "Wiederfinden");
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        var server = helper.getLevel().getServer();
+        server.getCommands().performPrefixedCommand(player.createCommandSourceStack().withPermission(2),
+                "engravedrecords give " + id.substring(0, 8));
+        helper.succeedWhen(() -> {
+            ItemStack found = player.getInventory().items.stream().filter(s -> s.is(ModContent.ENGRAVED_RECORD.get()))
+                    .findFirst().orElse(ItemStack.EMPTY);
+            TrackInfo track = TrackInfo.of(found);
+            helper.assertTrue(track != null && track.id().equals(id) && track.title().equals("Wiederfinden")
+                    && track.durationTicks() == 20, "Keine passende Platte: " + track);
+            TrackStorage.delete(id);
+            server.getPlayerList().remove(player);
+        });
+    }
 }
