@@ -130,14 +130,27 @@ public final class SmokeTestClient {
                     }
                     if (ticks == 40) {
                         screenshot(mc, "engravedrecords-screen.png");
+                        if (mc.screen instanceof EngraverScreen engraver) {
+                            engraver.select(EngraverScreen.musicDir().resolve("test.mp3"));
+                            engraver.togglePreview();
+                        }
+                    }
+                    if (ticks == 60) {
+                        check(mc.screen instanceof EngraverScreen engraver && engraver.previewPlaying(), "Probehoeren laeuft");
+                        screenshot(mc, "engravedrecords-screen-preview.png");
+                    }
+                    if (ticks == 70) {
+                        if (mc.screen instanceof EngraverScreen engraver) {
+                            engraver.togglePreview();
+                        }
                         ClientUploader.start(engraverPos, EngraverScreen.musicDir().resolve("bad.mp3"), "Kaputt");
                     }
-                    if (ticks > 40 && ClientUploader.state() == ClientUploader.State.FAILED) {
+                    if (ticks > 70 && ClientUploader.state() == ClientUploader.State.FAILED) {
                         String msg = ClientUploader.statusLine().getString();
                         log("Kaputte Datei abgelehnt: {}", msg);
                         check(true, "kaputte Datei wird abgelehnt");
                         next(Phase.COOLDOWN);
-                    } else if (ticks > 40 && ClientUploader.state() == ClientUploader.State.DONE) {
+                    } else if (ticks > 70 && ClientUploader.state() == ClientUploader.State.DONE) {
                         check(false, "kaputte Datei wurde angenommen!");
                         next(Phase.COOLDOWN);
                     } else if (ticks > 600) {
@@ -189,6 +202,21 @@ public final class SmokeTestClient {
                     }
                     if (themeShotAt >= 0 && ticks == themeShotAt + 10) {
                         verifyThemeBox(mc);
+                        // Mit der Maus einen dritten Bereich zeichnen
+                        if (mc.screen instanceof ThemeBoxScreen theme) {
+                            int[] map = theme.mapBounds();
+                            double x = map[0] + map[2] * 0.08;
+                            double y = map[1] + map[2] * 0.08;
+                            theme.mouseClicked(x, y, 0);
+                            theme.mouseDragged(x + map[2] * 0.3, y + map[2] * 0.25, 0, 0, 0);
+                            theme.mouseReleased(x + map[2] * 0.3, y + map[2] * 0.25, 0);
+                            check(theme.zoneCount() == 3, "Bereich mit der Maus gezeichnet");
+                        }
+                    }
+                    if (themeShotAt >= 0 && ticks == themeShotAt + 30) {
+                        check(mc.level.getBlockEntity(themePos) instanceof ThemeMusicBoxBlockEntity box
+                                && box.getZones().size() == 3, "Server hat den neuen Bereich gespeichert");
+                        screenshot(mc, "engravedrecords-theme-box-edit.png");
                         mc.setScreen(null);
                         IntegratedServer server = mc.getSingleplayerServer();
                         java.util.UUID id = mc.player.getUUID();

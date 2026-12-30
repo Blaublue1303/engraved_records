@@ -36,6 +36,11 @@ public final class ClientUploader {
         return state;
     }
 
+    /** Anteil der schon verschickten Stuecke (0..1). */
+    public static float progress() {
+        return totalChunks == 0 ? 0F : (float) nextChunk / totalChunks;
+    }
+
     public static boolean isBusy() {
         return state == State.WAITING || state == State.SENDING || state == State.VALIDATING;
     }

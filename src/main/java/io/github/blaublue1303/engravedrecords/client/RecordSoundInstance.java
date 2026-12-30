@@ -54,6 +54,20 @@ public class RecordSoundInstance extends AbstractSoundInstance {
         this.attenuation = Attenuation.LINEAR;
     }
 
+    /** Wie lange das Probehoeren schon laeuft bzw. auf den Start wartet (Ticks). */
+    int startedTicks;
+
+    /** Probehoeren im Graveur: die Datei vom eigenen Rechner, ohne Position in der Welt. */
+    static RecordSoundInstance preview(Path file) {
+        RecordSoundInstance sound = new RecordSoundInstance(new TrackInfo("preview", "", "", 0), file, BlockPos.ZERO, false, 0);
+        sound.x = 0;
+        sound.y = 0;
+        sound.z = 0;
+        sound.relative = true;
+        sound.attenuation = Attenuation.NONE;
+        return sound;
+    }
+
     /** Lautstaerke in Prozent als Faktor 0..1 (Basis ist 1.0, siehe Konstruktor). Wirkt auch waehrend des Abspielens. */
     public void setVolumeScale(float scale) {
         this.volume = Math.max(0F, Math.min(1F, scale));

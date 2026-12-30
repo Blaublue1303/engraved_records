@@ -100,8 +100,21 @@ public class MusicBoxBlockEntity extends SyncedBlockEntity {
         return out;
     }
 
+    public void setVolume(int percent) {
+        volume = MusicBoxVolume.clamp(percent);
+        changed();
+    }
+
     public MusicBoxMode cycleMode() {
-        mode = mode.next();
+        setMode(mode.next());
+        return mode;
+    }
+
+    public void setMode(MusicBoxMode next) {
+        if (next == mode) {
+            return;
+        }
+        mode = next;
         finished = false;
         if (mode == MusicBoxMode.ALWAYS) {
             if (!playing) {
@@ -111,7 +124,6 @@ public class MusicBoxBlockEntity extends SyncedBlockEntity {
             playing = false;
         }
         changed();
-        return mode;
     }
 
     public void onRedstone(boolean nowPowered) {

@@ -34,6 +34,11 @@ Minecraft-Mod fuer **NeoForge 1.21.1**: Brenne deine eigene Musik auf Schallplat
   *Redstone – einmal* zu Ende gespielt hat. Trichter oben + Trichter unten = automatischer Plattenwechsler.
 - Graveur / Mikrofon: leere Platte hinein, gravierte heraus. Komparator: 1 = leer, 15 = graviert.
 
+### Menues
+- **Graveur:** Suche, Scrollen, **Probehoeren** (▶) vor dem Gravieren, Dateien einfach ins Fenster ziehen.
+- **Themen-Musikbox:** Bereiche verschieben, an den Ecken vergroessern, mit dem Mausrad lauter/leiser, mit
+  Rechtsklick loeschen; Knoepfe fuer den Modus und ein Regler fuer die Lautstaerke der Box.
+
 ### Themen-Musikbox
 - Craften: Musikbox + leere Karte.
 - Rechtsklick mit **ausgefuellter Karte**: Karte einlegen. Rechtsklick mit gravierter Platte: Platte einlegen.
