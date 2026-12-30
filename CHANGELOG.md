@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.6.0]
+
+Made with the help of AI (Claude by Anthropic).
+
+**New menus** in walnut and brass, using the textures of the mod's blocks (resource packs change both together).
+
+Record engraver:
+- Songs as record sleeves with search, mouse wheel and scrollbar.
+- A turntable that spins, with the cutting arm following the upload.
+- **Listen** to a file before engraving it.
+- **Drag and drop** MP3, OGG or WAV files into the window to add them.
+
+Theme music box:
+- Larger map. Areas can be **moved**, **resized** at the corners, changed with the **mouse wheel** and deleted with right-click or Delete.
+- Coloured chips to pick an area, a tooltip with its size and volume.
+- Mode switch with three buttons and a slider for the volume of the box.
+- Spinning record with the title, a level meter showing how loud you hear it, and a pulsing marker while the box plays.
+
 ## [0.5.0]
 
 Made with the help of AI (Claude by Anthropic).

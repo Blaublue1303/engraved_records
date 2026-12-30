@@ -1,5 +1,6 @@
 package io.github.blaublue1303.engravedrecords.server;
 
+import io.github.blaublue1303.engravedrecords.block.MusicBoxMode;
 import io.github.blaublue1303.engravedrecords.block.SoundZone;
 import io.github.blaublue1303.engravedrecords.block.ThemeMusicBoxBlock;
 import io.github.blaublue1303.engravedrecords.block.ThemeMusicBoxBlockEntity;
@@ -45,6 +46,13 @@ public final class ThemeBoxHandler {
                 ThemeMusicBoxBlock.openScreen(player, be); // Menue ohne Karte neu oeffnen
             }
             default -> {
+                int mode = msg.action() - ThemeBoxActionPayload.SET_MODE;
+                int volume = msg.action() - ThemeBoxActionPayload.SET_VOLUME;
+                if (mode >= 0 && mode < MusicBoxMode.values().length) {
+                    be.setMode(MusicBoxMode.values()[mode]);
+                } else if (volume >= 0 && volume <= 100) {
+                    be.setVolume(volume);
+                }
             }
         }
     }

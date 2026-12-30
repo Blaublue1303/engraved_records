@@ -2,38 +2,48 @@ package io.github.blaublue1303.engravedrecords.client;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import io.github.blaublue1303.engravedrecords.EngravedRecords;
+import io.github.blaublue1303.engravedrecords.ModContent;
+import io.github.blaublue1303.engravedrecords.block.MusicBoxMode;
 import io.github.blaublue1303.engravedrecords.block.SoundZone;
 import io.github.blaublue1303.engravedrecords.block.ThemeMusicBoxBlockEntity;
+import io.github.blaublue1303.engravedrecords.client.ui.BrassButton;
+import io.github.blaublue1303.engravedrecords.client.ui.BrassSlider;
+import io.github.blaublue1303.engravedrecords.client.ui.RecordUi;
 import io.github.blaublue1303.engravedrecords.item.TrackInfo;
 import io.github.blaublue1303.engravedrecords.network.OpenThemeBoxPayload;
 import io.github.blaublue1303.engravedrecords.network.ThemeBoxActionPayload;
 import io.github.blaublue1303.engravedrecords.network.ThemeBoxZonesPayload;
-import net.minecraft.ChatFormatting;
+import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.AbstractSliderButton;
-import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.DyedItemColor;
 import net.minecraft.world.level.material.MapColor;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
+import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Menue der Themen-Musikbox: zeigt die eingelegte Karte. Mit gedrueckter Maustaste ein Rechteck ziehen
- * = neuer Bereich. Bereich anklicken = auswaehlen, dann Lautstaerke einstellen oder loeschen.
+ * Menue der Themen-Musikbox. Auf der Karte: ziehen = neuer Bereich, ziehen im Bereich = verschieben,
+ * Ecke ziehen = Groesse, Mausrad = Lautstaerke, Rechtsklick oder Entf = loeschen.
  */
 public class ThemeBoxScreen extends Screen {
     private static final ResourceLocation MAP_TEXTURE = EngravedRecords.id("theme_box_map");
     private static final int MAP = 128;
-    private static final int PANEL = 124;
+    private static final int PANEL = 128;
     private static final int[] ZONE_COLORS = {0x3399FF, 0xFF5533, 0x33DD55, 0xFFCC22, 0xCC44FF, 0x22DDDD, 0xFF66AA, 0xAAAAAA};
+
+    private enum Drag { NONE, NEW, MOVE, RESIZE }
 
     private final BlockPos pos;
     private final int centerX;
@@ -44,12 +54,17 @@ public class ThemeBoxScreen extends Screen {
     private DynamicTexture texture;
     private final List<SoundZone> zones = new ArrayList<>();
     private int selected = -1;
-    private int dragStartX = -1;
-    private int dragStartY = -1;
-    private int dragX;
-    private int dragY;
-    private VolumeSlider slider;
-    private Button deleteButton;
+
+    private Drag drag = Drag.NONE;
+    private int startX, startY, dragX, dragY;
+    private SoundZone dragOrigin;
+    private int anchorX, anchorZ;
+
+    private int x, y, w, h, mapX, mapY, mapSize, panelX;
+    private BrassSlider zoneSlider;
+    private BrassSlider boxSlider;
+    private BrassButton deleteButton;
+    private float angle, prevAngle, speed;
 
     public static void open(OpenThemeBoxPayload msg) {
         Minecraft.getInstance().setScreen(new ThemeBoxScreen(msg));
@@ -64,11 +79,11 @@ public class ThemeBoxScreen extends Screen {
         this.hasMap = msg.scale() >= 0 && msg.colors().length == MAP * MAP;
         if (hasMap) {
             NativeImage image = new NativeImage(MAP, MAP, false);
-            for (int y = 0; y < MAP; y++) {
-                for (int x = 0; x < MAP; x++) {
-                    int color = MapColor.getColorFromPackedId(msg.colors()[x + y * MAP]);
+            for (int py = 0; py < MAP; py++) {
+                for (int px = 0; px < MAP; px++) {
+                    int color = MapColor.getColorFromPackedId(msg.colors()[px + py * MAP]);
                     // leere Kartenstellen als Pergament-Farbe
-                    image.setPixelRGBA(x, y, (color >>> 24) == 0 ? 0xFF8CB4D2 : color);
+                    image.setPixelRGBA(px, py, (color >>> 24) == 0 ? 0xFF8CB4D2 : color);
                 }
             }
             texture = new DynamicTexture(image);
@@ -88,14 +103,6 @@ public class ThemeBoxScreen extends Screen {
         return 1 << Math.max(0, scale);
     }
 
-    private int mapLeft() {
-        return (width - MAP - 8 - PANEL) / 2;
-    }
-
-    private int mapTop() {
-        return Math.max(20, (height - MAP) / 2 + 6);
-    }
-
     private int worldX(int pixel) {
         return centerX - 64 * blocksPerPixel() + pixel * blocksPerPixel();
     }
@@ -104,32 +111,90 @@ public class ThemeBoxScreen extends Screen {
         return centerZ - 64 * blocksPerPixel() + pixel * blocksPerPixel();
     }
 
-    private double pixelX(double worldX) {
-        return (worldX - (centerX - 64 * blocksPerPixel())) / blocksPerPixel();
+    /** Bildschirm-x einer Weltkoordinate, auf die Karte begrenzt. */
+    private int screenX(double worldX) {
+        double p = (worldX - (centerX - 64 * blocksPerPixel())) / blocksPerPixel();
+        return mapX + (int) Math.round(Math.max(0, Math.min(MAP, p)) * mapSize / MAP);
     }
 
-    private double pixelZ(double worldZ) {
-        return (worldZ - (centerZ - 64 * blocksPerPixel())) / blocksPerPixel();
+    private int screenY(double worldZ) {
+        double p = (worldZ - (centerZ - 64 * blocksPerPixel())) / blocksPerPixel();
+        return mapY + (int) Math.round(Math.max(0, Math.min(MAP, p)) * mapSize / MAP);
+    }
+
+    private int pixelAt(double screen, int origin) {
+        return (int) Math.max(0, Math.min(MAP - 1, (screen - origin) * MAP / mapSize));
     }
 
     private boolean onMap(double mx, double my) {
-        return hasMap && mx >= mapLeft() && my >= mapTop() && mx < mapLeft() + MAP && my < mapTop() + MAP;
+        return hasMap && mx >= mapX && my >= mapY && mx < mapX + mapSize && my < mapY + mapSize;
+    }
+
+    private int zoneAt(double mx, double my) {
+        if (!onMap(mx, my)) {
+            return -1;
+        }
+        // der ausgewaehlte zuerst, sonst der oberste
+        if (contains(selected, mx, my)) {
+            return selected;
+        }
+        for (int i = zones.size() - 1; i >= 0; i--) {
+            if (contains(i, mx, my)) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    private boolean contains(int i, double mx, double my) {
+        if (i < 0 || i >= zones.size()) {
+            return false;
+        }
+        SoundZone z = zones.get(i);
+        return mx >= screenX(z.minX()) && mx <= screenX(z.maxX() + 1) && my >= screenY(z.minZ()) && my <= screenY(z.maxZ() + 1);
     }
 
     // ------------------------------------------------------------------ Aufbau
     @Override
     protected void init() {
-        int px = mapLeft() + MAP + 8;
-        int y = mapTop();
-        addRenderableWidget(Button.builder(Component.translatable("engravedrecords.theme_box.mode"),
-                b -> action(ThemeBoxActionPayload.CYCLE_MODE)).bounds(px, y, PANEL, 20).build());
-        addRenderableWidget(Button.builder(Component.translatable("engravedrecords.theme_box.eject_record"),
-                b -> action(ThemeBoxActionPayload.EJECT_RECORD)).bounds(px, y + 22, PANEL, 20).build());
-        addRenderableWidget(Button.builder(Component.translatable("engravedrecords.theme_box.eject_map"),
-                b -> action(ThemeBoxActionPayload.EJECT_MAP)).bounds(px, y + 44, PANEL, 20).build()).active = hasMap;
-        slider = addRenderableWidget(new VolumeSlider(px, y + 74, PANEL, 20));
-        deleteButton = addRenderableWidget(Button.builder(Component.translatable("engravedrecords.theme_box.delete"),
-                b -> deleteSelected()).bounds(px, y + 96, PANEL, 20).build());
+        // Karte so gross wie moeglich, in ganzen 32er-Schritten
+        mapSize = Math.max(96, Math.min(192, Math.min(height - 52, width - PANEL - 34) / 32 * 32));
+        w = mapSize + PANEL + 28;
+        h = Math.max(mapSize + 46, Math.min(height - 4, 186));
+        x = (width - w) / 2;
+        y = (height - h) / 2;
+        mapX = x + 10;
+        mapY = y + 24;
+        panelX = mapX + mapSize + 8;
+
+        int py = y + 22;
+        int third = PANEL / 3;
+        for (MusicBoxMode mode : MusicBoxMode.values()) {
+            ItemStack icon = new ItemStack(mode == MusicBoxMode.REDSTONE_ONCE ? Items.REDSTONE
+                    : mode == MusicBoxMode.REDSTONE_LOOP ? Items.REPEATER : Items.CLOCK);
+            addRenderableWidget(new BrassButton(panelX + mode.ordinal() * third, py, third - 1, 20, Component.empty(),
+                    () -> action(ThemeBoxActionPayload.SET_MODE + mode.ordinal()))
+                    .icon(icon).tip(mode.displayName())
+                    .lit(() -> box() != null && box().getMode() == mode));
+        }
+        ThemeMusicBoxBlockEntity be = box();
+        boxSlider = addRenderableWidget(new BrassSlider(panelX, py + 23, PANEL, 14, "engravedrecords.theme_box.box_volume",
+                10, 10, be == null ? 100 : be.getVolume(), v -> { },
+                v -> action(ThemeBoxActionPayload.SET_VOLUME + v)));
+
+        zoneSlider = addRenderableWidget(new BrassSlider(panelX, y + h - 68, PANEL, 14, "engravedrecords.theme_box.volume",
+                0, 5, 100, this::setSelectedVolume, v -> sendZones()));
+        deleteButton = addRenderableWidget(new BrassButton(panelX, y + h - 51, PANEL, 18,
+                Component.translatable("engravedrecords.theme_box.delete"), this::deleteSelected));
+        int half = PANEL / 2;
+        addRenderableWidget(new BrassButton(panelX, y + h - 29, half - 1, 20, Component.literal("⏏"),
+                () -> action(ThemeBoxActionPayload.EJECT_RECORD))
+                .icon(new ItemStack(ModContent.ENGRAVED_RECORD.get()))
+                .tip(Component.translatable("engravedrecords.theme_box.eject_record")));
+        addRenderableWidget(new BrassButton(panelX + half + 1, y + h - 29, half - 1, 20, Component.literal("⏏"),
+                () -> action(ThemeBoxActionPayload.EJECT_MAP))
+                .icon(new ItemStack(Items.FILLED_MAP))
+                .tip(Component.translatable("engravedrecords.theme_box.eject_map"))).active = hasMap;
         updateWidgets();
     }
 
@@ -141,47 +206,97 @@ public class ThemeBoxScreen extends Screen {
         PacketDistributor.sendToServer(new ThemeBoxZonesPayload(pos, List.copyOf(zones)));
     }
 
+    private boolean hasSelection() {
+        return selected >= 0 && selected < zones.size();
+    }
+
+    private void setSelectedVolume(int volume) {
+        if (hasSelection()) {
+            zones.set(selected, zones.get(selected).withVolume(volume));
+        }
+    }
+
+    private void select(int index) {
+        selected = index;
+        updateWidgets();
+    }
+
     private void deleteSelected() {
-        if (selected >= 0 && selected < zones.size()) {
+        if (hasSelection()) {
             zones.remove(selected);
-            selected = -1;
+            select(-1);
             sendZones();
-            updateWidgets();
         }
     }
 
     private void updateWidgets() {
-        boolean has = selected >= 0 && selected < zones.size();
-        slider.active = has;
-        deleteButton.active = has;
-        if (has) {
-            slider.setVolume(zones.get(selected).volume());
+        zoneSlider.active = hasSelection();
+        deleteButton.active = hasSelection();
+        if (hasSelection()) {
+            zoneSlider.setPercent(zones.get(selected).volume());
         }
     }
 
-    // ------------------------------------------------------------------ Maus
+    // ------------------------------------------------------------------ Maus und Tasten
+    /** Obere linke Ecke des Chips fuer Bereich i. */
+    private int chipX(int i) {
+        return panelX + (i % 8) * 16;
+    }
+
+    private int chipY(int i) {
+        return y + h - 94 + (i / 8) * 12;
+    }
+
+    private int chipAt(double mx, double my) {
+        for (int i = 0; i < zones.size(); i++) {
+            if (mx >= chipX(i) && mx < chipX(i) + 15 && my >= chipY(i) && my < chipY(i) + 11) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
-        if (button == 0 && onMap(mx, my)) {
-            int pxl = (int) (mx - mapLeft());
-            int pyl = (int) (my - mapTop());
-            // Bereich anklicken = auswaehlen (oberster zuerst)
-            for (int i = zones.size() - 1; i >= 0; i--) {
-                SoundZone z = zones.get(i);
-                if (pxl >= pixelX(z.minX()) && pxl <= pixelX(z.maxX() + 1) && pyl >= pixelZ(z.minZ()) && pyl <= pixelZ(z.maxZ() + 1)) {
-                    selected = i;
-                    updateWidgets();
-                    dragStartX = pxl;
-                    dragStartY = pyl;
-                    dragX = pxl;
-                    dragY = pyl;
-                    return true;
+        if (chipAt(mx, my) >= 0) {
+            RecordUi.click(1.5F);
+            select(chipAt(mx, my));
+            return true;
+        }
+        if (onMap(mx, my)) {
+            int hit = zoneAt(mx, my);
+            if (button == 1) {
+                if (hit >= 0) {
+                    RecordUi.click(0.8F);
+                    select(hit);
+                    deleteSelected();
                 }
+                return true;
             }
-            dragStartX = pxl;
-            dragStartY = pyl;
-            dragX = pxl;
-            dragY = pyl;
+            if (button != 0) {
+                return true;
+            }
+            startX = dragX = pixelAt(mx, mapX);
+            startY = dragY = pixelAt(my, mapY);
+            if (hit >= 0) {
+                select(hit);
+                SoundZone z = zones.get(hit);
+                dragOrigin = z;
+                boolean left = Math.abs(mx - screenX(z.minX())) <= 5;
+                boolean right = Math.abs(mx - screenX(z.maxX() + 1)) <= 5;
+                boolean top = Math.abs(my - screenY(z.minZ())) <= 5;
+                boolean bottom = Math.abs(my - screenY(z.maxZ() + 1)) <= 5;
+                if ((left || right) && (top || bottom)) {
+                    drag = Drag.RESIZE;
+                    anchorX = left ? z.maxX() : z.minX();
+                    anchorZ = top ? z.maxZ() : z.minZ();
+                } else {
+                    drag = Drag.MOVE;
+                }
+            } else {
+                select(-1);
+                drag = Drag.NEW;
+            }
             return true;
         }
         return super.mouseClicked(mx, my, button);
@@ -189,128 +304,222 @@ public class ThemeBoxScreen extends Screen {
 
     @Override
     public boolean mouseDragged(double mx, double my, int button, double dx, double dy) {
-        if (dragStartX >= 0) {
-            dragX = (int) Math.max(0, Math.min(MAP - 1, mx - mapLeft()));
-            dragY = (int) Math.max(0, Math.min(MAP - 1, my - mapTop()));
-            return true;
+        if (drag == Drag.NONE) {
+            return super.mouseDragged(mx, my, button, dx, dy);
         }
-        return super.mouseDragged(mx, my, button, dx, dy);
+        dragX = pixelAt(mx, mapX);
+        dragY = pixelAt(my, mapY);
+        int bpp = blocksPerPixel();
+        if (drag == Drag.MOVE && hasSelection()) {
+            int ox = (dragX - startX) * bpp;
+            int oz = (dragY - startY) * bpp;
+            SoundZone o = dragOrigin;
+            zones.set(selected, new SoundZone(o.minX() + ox, o.minZ() + oz, o.maxX() + ox, o.maxZ() + oz, o.volume()));
+        } else if (drag == Drag.RESIZE && hasSelection()) {
+            int cx = worldX(dragX) + (worldX(dragX) >= anchorX ? bpp - 1 : 0);
+            int cz = worldZ(dragY) + (worldZ(dragY) >= anchorZ ? bpp - 1 : 0);
+            zones.set(selected, new SoundZone(anchorX, anchorZ, cx, cz, dragOrigin.volume()).normalized());
+        }
+        return true;
+    }
+
+    private boolean drewRect() {
+        return Math.abs(dragX - startX) >= 2 && Math.abs(dragY - startY) >= 2;
     }
 
     @Override
     public boolean mouseReleased(double mx, double my, int button) {
-        if (dragStartX >= 0) {
-            boolean moved = Math.abs(dragX - dragStartX) >= 2 && Math.abs(dragY - dragStartY) >= 2;
-            if (moved && zones.size() < SoundZone.MAX_ZONES) {
-                int x1 = Math.min(dragStartX, dragX);
-                int x2 = Math.max(dragStartX, dragX);
-                int y1 = Math.min(dragStartY, dragY);
-                int y2 = Math.max(dragStartY, dragY);
-                zones.add(new SoundZone(worldX(x1), worldZ(y1), worldX(x2) + blocksPerPixel() - 1,
-                        worldZ(y2) + blocksPerPixel() - 1, 100));
-                selected = zones.size() - 1;
-                sendZones();
-                updateWidgets();
-            }
-            dragStartX = -1;
-            dragStartY = -1;
+        if (drag == Drag.NONE) {
+            return super.mouseReleased(mx, my, button);
+        }
+        if (drag == Drag.NEW && drewRect() && zones.size() < SoundZone.MAX_ZONES) {
+            zones.add(new SoundZone(worldX(Math.min(startX, dragX)), worldZ(Math.min(startY, dragY)),
+                    worldX(Math.max(startX, dragX)) + blocksPerPixel() - 1,
+                    worldZ(Math.max(startY, dragY)) + blocksPerPixel() - 1, 100));
+            RecordUi.click(1.8F);
+            select(zones.size() - 1);
+            sendZones();
+        } else if (drag != Drag.NEW && hasSelection() && !zones.get(selected).equals(dragOrigin)) {
+            sendZones();
+        }
+        drag = Drag.NONE;
+        return true;
+    }
+
+    @Override
+    public boolean mouseScrolled(double mx, double my, double scrollX, double scrollY) {
+        int hit = zoneAt(mx, my);
+        if (hit >= 0 && scrollY != 0) {
+            select(hit);
+            setSelectedVolume(Math.max(0, Math.min(100, zones.get(hit).volume() + (scrollY > 0 ? 5 : -5))));
+            zoneSlider.setPercent(zones.get(hit).volume());
+            RecordUi.click(1.0F + zones.get(hit).volume() / 100F);
+            sendZones();
             return true;
         }
-        return super.mouseReleased(mx, my, button);
+        return super.mouseScrolled(mx, my, scrollX, scrollY);
+    }
+
+    @Override
+    public boolean keyPressed(int key, int scanCode, int modifiers) {
+        if ((key == GLFW.GLFW_KEY_DELETE || key == GLFW.GLFW_KEY_BACKSPACE) && hasSelection()) {
+            deleteSelected();
+            return true;
+        }
+        return super.keyPressed(key, scanCode, modifiers);
     }
 
     // ------------------------------------------------------------------ Zeichnen
     @Override
+    public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        super.renderBackground(g, mouseX, mouseY, partialTick);
+        RecordUi.cabinet(g, x, y, w, h);
+        RecordUi.title(g, font, title, width / 2, y + 10);
+        RecordUi.well(g, mapX, mapY, mapSize, mapSize);
+    }
+
+    @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         super.render(g, mouseX, mouseY, partialTick);
-        int left = mapLeft();
-        int top = mapTop();
-        g.drawCenteredString(font, title, width / 2, top - 16, 0xFFFFFF);
-
         ThemeMusicBoxBlockEntity be = box();
-        int px = left + MAP + 8;
-        Component status;
-        if (be == null) {
-            status = Component.empty();
-        } else {
-            TrackInfo track = be.getTrack();
-            status = Component.translatable("engravedrecords.music_box.mode", be.getMode().displayName());
-            Component rec = track == null ? Component.translatable("engravedrecords.theme_box.no_record")
-                    : Component.literal("♪ " + track.title());
-            g.drawString(font, font.plainSubstrByWidth(rec.getString(), PANEL), px, top + 122, 0xFFD27F);
-        }
-        List<net.minecraft.util.FormattedCharSequence> modeLines = font.split(status, PANEL);
-        for (int i = 0; i < Math.min(2, modeLines.size()); i++) {
-            g.drawString(font, modeLines.get(i), px, top + 134 + i * 10, 0xA0A0A0);
-        }
-
+        renderPanel(g, be, partialTick);
         if (!hasMap) {
-            g.fill(left, top, left + MAP, top + MAP, 0xFF3A3A3A);
-            List<net.minecraft.util.FormattedCharSequence> lines =
-                    font.split(Component.translatable("engravedrecords.theme_box.insert_map"), MAP - 10);
-            for (int i = 0; i < lines.size(); i++) {
-                g.drawCenteredString(font, lines.get(i), left + MAP / 2, top + 50 + i * 10, 0xFFFFFF);
+            g.renderItem(new ItemStack(Items.FILLED_MAP), mapX + mapSize / 2 - 8, mapY + mapSize / 2 - 30);
+            int ty = mapY + mapSize / 2 - 8;
+            for (var line : font.split(Component.translatable("engravedrecords.theme_box.insert_map"), mapSize - 10)) {
+                g.drawCenteredString(font, line, mapX + mapSize / 2, ty, RecordUi.CREAM);
+                ty += 10;
             }
             return;
         }
-        g.blit(MAP_TEXTURE, left, top, 0, 0, MAP, MAP, MAP, MAP);
+        renderMap(g, be, mouseX, mouseY);
+    }
 
-        // Bereiche
+    private void renderPanel(GuiGraphics g, @Nullable ThemeMusicBoxBlockEntity be, float partialTick) {
+        // Platte mit Titel
+        int top = y + 62;
+        TrackInfo track = be == null ? null : be.getTrack();
+        int deckHeight = Math.min(34, y + h - 96 - top);
+        if (deckHeight >= 14) {
+            int r = deckHeight / 2;
+            RecordUi.well(g, panelX, top, PANEL, deckHeight);
+            if (track != null) {
+                DyedItemColor dye = be.getRecord().get(DataComponents.DYED_COLOR);
+                RecordUi.vinyl(g, panelX + r + 1, top + r, r - 1, net.minecraft.util.Mth.lerp(partialTick, prevAngle, angle),
+                        dye != null ? dye.rgb() : RecordUi.GOLD_LABEL);
+            }
+            int tx = panelX + (track == null ? 4 : r * 2 + 4);
+            String name = track == null ? Component.translatable("engravedrecords.theme_box.no_record").getString() : track.title();
+            g.drawString(font, RecordUi.fit(font, name, panelX + PANEL - 3 - tx), tx, top + (deckHeight >= 22 ? 4 : r - 4), RecordUi.CREAM);
+            if (deckHeight >= 22 && track != null) {
+                boolean playing = be.isPlaying();
+                double heard = ClientMusicBoxes.zoneVolume(be) * be.getVolume() / 100.0;
+                RecordUi.equalizer(g, tx, top + deckHeight - 11, 7, 9, playing ? (float) heard : 0F, Util.getMillis());
+                g.drawString(font, playing ? Math.round(heard * 100) + " %" : "❚❚", tx + 24, top + deckHeight - 10, RecordUi.MUTED);
+            }
+        }
+        // Bereiche als farbige Chips
+        for (int i = 0; i < zones.size(); i++) {
+            int cx = chipX(i);
+            int cy = chipY(i);
+            g.fill(cx, cy, cx + 15, cy + 11, i == selected ? 0xFFFFFFFF : 0xFF1B0F07);
+            g.fill(cx + 1, cy + 1, cx + 14, cy + 10, 0xFF000000 | ZONE_COLORS[i % ZONE_COLORS.length]);
+            g.drawCenteredString(font, String.valueOf(i + 1), cx + 8, cy + 2, 0xFFFFFF);
+        }
+        if (zones.isEmpty() && hasMap) {
+            int ty = chipY(0);
+            for (var line : font.split(Component.translatable("engravedrecords.theme_box.draw_first"), PANEL)) {
+                g.drawString(font, line, panelX, ty, RecordUi.MUTED);
+                ty += 10;
+            }
+        }
+    }
+
+    private void renderMap(GuiGraphics g, @Nullable ThemeMusicBoxBlockEntity be, int mouseX, int mouseY) {
+        g.blit(MAP_TEXTURE, mapX, mapY, mapSize, mapSize, 0, 0, MAP, MAP, MAP, MAP);
+        int hovered = drag == Drag.NONE ? zoneAt(mouseX, mouseY) : -1;
         for (int i = 0; i < zones.size(); i++) {
             SoundZone z = zones.get(i);
-            int x1 = left + clampPixel(pixelX(z.minX()));
-            int y1 = top + clampPixel(pixelZ(z.minZ()));
-            int x2 = left + clampPixel(pixelX(z.maxX() + 1));
-            int y2 = top + clampPixel(pixelZ(z.maxZ() + 1));
+            int x1 = screenX(z.minX());
+            int y1 = screenY(z.minZ());
+            int x2 = screenX(z.maxX() + 1);
+            int y2 = screenY(z.maxZ() + 1);
             int rgb = ZONE_COLORS[i % ZONE_COLORS.length];
-            int alpha = 0x30 + (int) (z.volume() / 100.0 * 0x60);
+            int alpha = 0x30 + (int) (z.volume() / 100.0 * 0x60) + (i == hovered ? 0x20 : 0);
             g.fill(x1, y1, x2, y2, alpha << 24 | rgb);
-            int outline = (i == selected ? 0xFF000000 | 0xFFFFFF : 0xC0000000 | rgb);
-            g.renderOutline(x1, y1, Math.max(1, x2 - x1), Math.max(1, y2 - y1), outline);
-            if (x2 - x1 > 22 && y2 - y1 > 10) {
-                g.drawString(font, z.volume() + "%", x1 + 2, y1 + 2, 0xFFFFFF);
+            g.renderOutline(x1, y1, Math.max(1, x2 - x1), Math.max(1, y2 - y1), i == selected ? 0xFFFFFFFF : 0xE0000000 | rgb);
+            if (x2 - x1 > 26 && y2 - y1 > 12) {
+                g.drawString(font, z.volume() + "%", x1 + 3, y1 + 3, 0xFFFFFF);
+            }
+            if (i == selected) {
+                for (int hx : new int[]{x1, x2}) {
+                    for (int hy : new int[]{y1, y2}) {
+                        g.fill(hx - 3, hy - 3, hx + 3, hy + 3, 0xFF1B0F07);
+                        g.fill(hx - 2, hy - 2, hx + 2, hy + 2, 0xFFFFFFFF);
+                    }
+                }
             }
         }
-        // Rechteck, das gerade gezogen wird
-        if (dragStartX >= 0 && (Math.abs(dragX - dragStartX) >= 2 || Math.abs(dragY - dragStartY) >= 2)) {
-            int x1 = left + Math.min(dragStartX, dragX);
-            int y1 = top + Math.min(dragStartY, dragY);
-            g.renderOutline(x1, y1, Math.abs(dragX - dragStartX) + 1, Math.abs(dragY - dragStartY) + 1, 0xFFFFFFFF);
+        if (drag == Drag.NEW && drewRect()) {
+            int x1 = mapX + Math.min(startX, dragX) * mapSize / MAP;
+            int y1 = mapY + Math.min(startY, dragY) * mapSize / MAP;
+            int x2 = mapX + (Math.max(startX, dragX) + 1) * mapSize / MAP;
+            int y2 = mapY + (Math.max(startY, dragY) + 1) * mapSize / MAP;
+            g.fill(x1, y1, x2, y2, 0x44FFFFFF);
+            g.renderOutline(x1, y1, x2 - x1, y2 - y1, 0xFFFFFFFF);
+            g.drawString(font, (Math.abs(dragX - startX) + 1) * blocksPerPixel() + " × "
+                    + (Math.abs(dragY - startY) + 1) * blocksPerPixel(), x1 + 3, y1 + 3, 0xFFFFFF);
         }
-        // Position der Box und des Spielers
-        marker(g, left, top, pos.getX() + 0.5, pos.getZ() + 0.5, 0xFFFFD27F);
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.player != null) {
-            marker(g, left, top, mc.player.getX(), mc.player.getZ(), 0xFFFFFFFF);
+        // Box (pulsiert beim Spielen) und Spieler
+        float pulse = be != null && be.isPlaying() ? (Util.getMillis() % 1200) / 1200F : -1F;
+        double bx = pos.getX() + 0.5;
+        double bz = pos.getZ() + 0.5;
+        if (pulse >= 0) {
+            int r = 3 + (int) (pulse * 9);
+            int color = (int) ((1 - pulse) * 255) << 24 | (RecordUi.GOLD & 0xFFFFFF);
+            g.renderOutline(screenX(bx) - r, screenY(bz) - r, r * 2, r * 2, color);
         }
-        List<net.minecraft.util.FormattedCharSequence> help =
-                font.split(Component.translatable("engravedrecords.theme_box.help").withStyle(ChatFormatting.GRAY), MAP);
-        for (int i = 0; i < Math.min(2, help.size()); i++) {
-            g.drawString(font, help.get(i), left, top + MAP + 4 + i * 10, 0xFFFFFF);
+        marker(g, bx, bz, RecordUi.GOLD);
+        if (minecraft.player != null) {
+            marker(g, minecraft.player.getX(), minecraft.player.getZ(), 0xFFFFFFFF);
+        }
+        g.drawString(font, RecordUi.fit(font, Component.translatable("engravedrecords.theme_box.help").getString(), mapSize),
+                mapX, mapY + mapSize + 5, RecordUi.MUTED);
+        if (hovered >= 0) {
+            SoundZone z = zones.get(hovered);
+            g.renderComponentTooltip(font, List.of(
+                    Component.translatable("engravedrecords.theme_box.area", hovered + 1, z.volume()),
+                    Component.literal((z.maxX() - z.minX() + 1) + " × " + (z.maxZ() - z.minZ() + 1)),
+                    Component.translatable("engravedrecords.theme_box.area_help").withStyle(net.minecraft.ChatFormatting.GRAY)),
+                    mouseX, mouseY);
         }
     }
 
-    private void marker(GuiGraphics g, int left, int top, double wx, double wz, int color) {
-        double x = pixelX(wx);
-        double z = pixelZ(wz);
-        if (x < 0 || z < 0 || x >= MAP || z >= MAP) {
+    private void marker(GuiGraphics g, double wx, double wz, int color) {
+        int ix = screenX(wx);
+        int iz = screenY(wz);
+        if (ix <= mapX || iz <= mapY || ix >= mapX + mapSize || iz >= mapY + mapSize) {
             return;
         }
-        int ix = left + (int) x;
-        int iz = top + (int) z;
-        g.fill(ix - 2, iz - 2, ix + 2, iz + 2, 0xFF000000);
-        g.fill(ix - 1, iz - 1, ix + 1, iz + 1, color);
-    }
-
-    private static int clampPixel(double p) {
-        return (int) Math.max(0, Math.min(MAP, Math.round(p)));
+        g.fill(ix - 3, iz - 3, ix + 3, iz + 3, 0xFF000000);
+        g.fill(ix - 2, iz - 2, ix + 2, iz + 2, color);
     }
 
     @Override
     public void tick() {
         super.tick();
-        Minecraft mc = Minecraft.getInstance();
-        if (box() == null || (mc.player != null && mc.player.distanceToSqr(pos.getCenter()) > 64)) {
+        ThemeMusicBoxBlockEntity be = box();
+        speed += ((be != null && be.isPlaying() ? 10F : 0F) - speed) * 0.1F;
+        prevAngle = angle;
+        angle += speed;
+        if (angle >= 360F) {
+            angle -= 360F;
+            prevAngle -= 360F;
+        }
+        if (be != null && !boxSlider.isFocused()) {
+            boxSlider.setPercent(be.getVolume());
+        }
+        if (be == null || (minecraft.player != null && minecraft.player.distanceToSqr(pos.getCenter()) > 64)) {
             onClose();
         }
     }
@@ -333,38 +542,12 @@ public class ThemeBoxScreen extends Screen {
         return false;
     }
 
-    /** Lautstaerke des ausgewaehlten Bereichs (0-100 %). Wird beim Loslassen an den Server geschickt. */
-    private class VolumeSlider extends AbstractSliderButton {
-        VolumeSlider(int x, int y, int w, int h) {
-            super(x, y, w, h, Component.empty(), 1.0);
-            updateMessage();
-        }
+    /** Fuer den Client-Test: Mitte des Kartenbereichs auf dem Bildschirm (x, y, Groesse). */
+    int[] mapBounds() {
+        return new int[]{mapX, mapY, mapSize};
+    }
 
-        void setVolume(int volume) {
-            this.value = volume / 100.0;
-            updateMessage();
-        }
-
-        int volume() {
-            return (int) Math.round(value * 100);
-        }
-
-        @Override
-        protected void updateMessage() {
-            setMessage(Component.translatable("engravedrecords.theme_box.volume", volume()));
-        }
-
-        @Override
-        protected void applyValue() {
-            if (selected >= 0 && selected < zones.size()) {
-                zones.set(selected, zones.get(selected).withVolume(volume()));
-            }
-        }
-
-        @Override
-        public void onRelease(double mouseX, double mouseY) {
-            super.onRelease(mouseX, mouseY);
-            sendZones();
-        }
+    int zoneCount() {
+        return zones.size();
     }
 }

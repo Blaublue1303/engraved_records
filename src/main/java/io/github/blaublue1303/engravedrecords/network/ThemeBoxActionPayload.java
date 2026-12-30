@@ -12,6 +12,10 @@ public record ThemeBoxActionPayload(BlockPos pos, int action) implements CustomP
     public static final int CYCLE_MODE = 0;
     public static final int EJECT_RECORD = 1;
     public static final int EJECT_MAP = 2;
+    /** {@code SET_MODE + MusicBoxMode.ordinal()} */
+    public static final int SET_MODE = 10;
+    /** {@code SET_VOLUME + Prozent} (10 bis 100) */
+    public static final int SET_VOLUME = 100;
 
     public static final Type<ThemeBoxActionPayload> TYPE = new Type<>(EngravedRecords.id("theme_box_action"));
     public static final StreamCodec<FriendlyByteBuf, ThemeBoxActionPayload> STREAM_CODEC = StreamCodec.composite(
