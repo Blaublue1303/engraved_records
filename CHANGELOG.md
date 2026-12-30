@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.6.0]
+## [0.5.1]
 
 Made with the help of AI (Claude by Anthropic).
 
