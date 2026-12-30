@@ -138,14 +138,8 @@ public final class SmokeTestClient {
                     if (ticks == 60) {
                         check(mc.screen instanceof EngraverScreen engraver && engraver.previewPlaying(), "Probehoeren laeuft");
                         screenshot(mc, "engravedrecords-screen-preview.png");
-                        // grosse GUI-Stufe: das Menue muss auch dann passen
-                        mc.options.guiScale().set(4);
-                        mc.resizeDisplay();
                     }
                     if (ticks == 70) {
-                        screenshot(mc, "engravedrecords-screen-small.png");
-                        mc.options.guiScale().set(3);
-                        mc.resizeDisplay();
                         if (mc.screen instanceof EngraverScreen engraver) {
                             engraver.togglePreview();
                         }

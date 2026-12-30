@@ -50,7 +50,7 @@
   "engravedrecords.theme_box.volume": "Lautstärke: %s %%",
   "engravedrecords.theme_box.no_record": "Keine Platte drin",
   "engravedrecords.theme_box.insert_map": "Lege eine ausgefüllte Karte in die Themen-Musikbox (Rechtsklick mit der Karte)",
-  "engravedrecords.theme_box.help": "Ziehen · Ecken · Mausrad · Rechtsklick",
+  "engravedrecords.theme_box.help": "Ziehen · Rad · Rechtsklick",
   "engravedrecords.theme_box.wrong_dimension": "Diese Karte gehört zu einer anderen Dimension",
   "block.engravedrecords.microphone": "Mikrofon",
   "engravedrecords.mic.insert_blank": "Leg eine leere Schallplatte ins Mikrofon.",

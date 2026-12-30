@@ -50,7 +50,7 @@
   "engravedrecords.theme_box.volume": "Volume: %s %%",
   "engravedrecords.theme_box.no_record": "No record inside",
   "engravedrecords.theme_box.insert_map": "Put a filled map into the theme music box (right-click with the map)",
-  "engravedrecords.theme_box.help": "Drag · corners · wheel · right-click",
+  "engravedrecords.theme_box.help": "Drag · wheel · right-click",
   "engravedrecords.theme_box.wrong_dimension": "This map belongs to another dimension",
   "block.engravedrecords.microphone": "Microphone",
   "engravedrecords.mic.insert_blank": "Put a blank record into the microphone.",
